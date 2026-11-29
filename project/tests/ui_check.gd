@@ -123,10 +123,10 @@ func _play_run(main: Control) -> void:
 		(
 			version != null
 			and version.text.begins_with("v")
-			and version.get_global_rect().get_center().x > screen.x * 0.8
+			and version.get_global_rect().get_center().x < screen.x * 0.2
 			and version.get_global_rect().get_center().y > screen.y * 0.8
 		),
-		"the version is at the bottom right (SPEC Section 20.1)"
+		"the version is at the bottom left (SPEC Section 20.1)"
 	)
 	UiCheckText.check(self, main.screen(), "the title")
 	state.new_run(11)
