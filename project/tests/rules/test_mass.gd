@@ -119,3 +119,11 @@ func test_kit_has_mass() -> void:
 		1,
 		"a kit that becomes scrap has the mass of a light scrap (SPEC Section 25)"
 	)
+
+
+func test_dock_mass_in_view() -> void:
+	put("box", 0, 5)
+	var bar := on_dock("bar")
+	var m: Dictionary = RunView.view(run)["mass"]
+	eq(m["dock"], run.cargo_mass(bar), "the top bar adds the mass of the dock (SPEC Section 20.2)")
+	eq(m["hold"], run.hold_mass(), "the hold mass does not count the dock (SPEC Section 25)")

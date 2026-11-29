@@ -114,3 +114,23 @@ func test_press_log() -> void:
 		[[heavy.id, 2 * 4, false]],
 		"a cargo that slid makes its hit and does not press (SPEC Section 10.5)"
 	)
+
+
+func _jolt_force(c: Cargo) -> int:
+	for cv: Dictionary in RunView.view(run)["cargo"]:
+		if cv["id"] == c.id:
+			return cv["jolt_force"]
+	return -1
+
+
+func test_jolt_force_in_view() -> void:
+	var heavy := put("heavy", 0, 0)
+	var foam := put("foam", 3, 0)
+	eq(
+		_jolt_force(heavy),
+		3,
+		"the tooltip shows the wall jolt force: the weight value (SPEC Section 8.4)"
+	)
+	eq(_jolt_force(foam), 0, "a Cushion cargo takes a wall jolt of 0 (SPEC Section 8.4)")
+	run.mods.append(Defs.MOD_GRAVITY_DAMPER)
+	eq(_jolt_force(heavy), 2, "the wall jolt force counts the mods (SPEC Section 8.4)")

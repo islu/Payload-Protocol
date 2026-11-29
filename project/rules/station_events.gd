@@ -24,12 +24,12 @@ static func start_event(run: Run) -> void:
 	run.phase = Defs.PHASE_EVENT
 
 
-## Reports whether each choice of an event can happen now: no choice with a cost has
-## an effect that cannot happen. The credits do not count: they change at the station
-## (SPEC Section 26.1).
+## Reports whether each choice of an event can happen now: no choice has an effect
+## that cannot happen, also a choice with no cost. The credits do not count: they
+## change at the station (SPEC Section 26.1).
 static func can_happen(run: Run, e: EventDef) -> bool:
 	for choice: Dictionary in e.choices:
-		if choice["cost"] > 0 and effects_error(run, choice) != "":
+		if effects_error(run, choice) != "":
 			return false
 	return true
 
@@ -59,6 +59,8 @@ static func effects_error(run: Run, choice: Dictionary) -> String:
 			return Run.LAST_STEP_TEXT
 		if f["type"] == Defs.EFFECT_CANCEL_INCIDENT and run.incident.is_empty():
 			return Run.NO_INCIDENT_TEXT
+		if f["type"] == Defs.EFFECT_ADD_INCIDENT and run.incident.get("kind", "") == f["incident"]:
+			return Run.SAME_INCIDENT_TEXT
 		if f["type"] == Defs.EFFECT_CLEAR_SCRAP and scrap_ids(run).is_empty():
 			return Run.NO_SCRAP_TEXT
 	return ""

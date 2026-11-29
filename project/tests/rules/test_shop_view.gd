@@ -122,3 +122,14 @@ func test_kit_offer_mass() -> void:
 		[2, 1],
 		"a kit offer shows the mass of the kit (SPEC Sections 20.2 and 25)"
 	)
+
+
+func test_kit_pool_in_view() -> void:
+	var pool: Array = []
+	for id: String in run.cat.legs[run.leg - 1]["kit_pool"]:
+		pool.append(run.cat.cargo[id].name)
+	eq(
+		RunView.view(run)["shop"]["kit_pool"],
+		pool,
+		"the Reroll tooltip shows the kit pool of the leg (SPEC Section 17.1)"
+	)

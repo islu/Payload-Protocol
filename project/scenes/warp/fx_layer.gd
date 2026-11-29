@@ -56,6 +56,23 @@ func number(at: Vector2, force: int) -> void:
 	_add({"kind": "number", "at": at, "time": 1.1, "color": color, "text": str(force)})
 
 
+## The force that the Shock Floor took, small, next to the force number, in the color of
+## the Shock Floor (SPEC Section 21.2).
+func floor_less(at: Vector2, amount: int) -> void:
+	var color: Color = HoldView.MOD_COLORS[Defs.MOD_SHOCK_FLOOR]
+	color.a = 1.0
+	_add(
+		{
+			"kind": "number",
+			"at": at + Vector2(46, -18),
+			"time": 1.1,
+			"color": color,
+			"text": "-%d" % amount,
+			"size": LOSS_SIZE,
+		}
+	)
+
+
 ## The lost pay of a freight that becomes scrap, below the force number (SPEC Section 21.5).
 func loss(at: Vector2, amount: int) -> void:
 	played["loss"] = true

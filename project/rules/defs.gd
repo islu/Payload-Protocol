@@ -102,6 +102,15 @@ const INCIDENT_ION_PULSE := "ion_pulse"
 const INCIDENT_HULL_BREACH := "hull_breach"
 const INCIDENTS: PackedStringArray = [INCIDENT_METEOR, INCIDENT_ION_PULSE, INCIDENT_HULL_BREACH]
 
+## The cause of a wall jolt warning (SPEC Section 12.3).
+const JOLT_WALL := "wall"
+const JOLT_PRESS := "press"
+
+## The cause of a missed bonus (SPEC Section 20.4).
+const MISS_NOT_DELIVERED := "not_delivered"
+const MISS_ZONE := "zone"
+const MISS_NEXT_TO := "next_to"
+
 # Mods (SPEC Section 27.2)
 const MOD_SHOCK_FLOOR := "shock_floor"
 const MOD_CRYO_LINE := "cryo_line"

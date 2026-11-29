@@ -12,6 +12,7 @@ const PAYMENT_TEXT := "Payment {payment} after {jumps} jump(s)"
 const MASS_TEXT := "Mass {hold}/{limit}"
 const FUEL_TEXT := "Fuel fee {fee}"
 const OVER_MAX_TEXT := "Too heavy: {max} at most"
+const DOCK_MASS_TEXT := "+{dock} on the dock"
 const BAR_WIDTH := 220.0
 
 ## The parts, for the checks.
@@ -53,6 +54,9 @@ func set_view(run: Dictionary) -> void:
 	)
 	var m: Dictionary = run["mass"]
 	var parts := PackedStringArray([tr(MASS_TEXT).format(m)])
+	# The mass of the dock shows as a projection (SPEC Section 20.2).
+	if m["dock"] > 0:
+		parts.append(tr(DOCK_MASS_TEXT).format(m))
 	var color := Palette.TEXT
 	match m["state"]:
 		Defs.MASS_OVER:
@@ -63,7 +67,7 @@ func set_view(run: Dictionary) -> void:
 			color = Palette.WARN
 	_mass_label.text = " · ".join(parts)
 	_mass_label.add_theme_color_override("font_color", color)
-	mass_bar.set_values(m["hold"], m["max"], [m["limit"]], color)
+	mass_bar.set_values(m["hold"], m["max"], [m["limit"]], color, m["dock"])
 
 
 func set_credits(value: int) -> void:
@@ -127,21 +131,31 @@ class Gauge:
 	var maximum := 1
 	var marks: Array = []
 	var color := Palette.GOOD
+	## A part after the value in a pale color: the mass on the dock.
+	var extra := 0
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(BAR_WIDTH, 24)
 
-	func set_values(v: int, m: int, at: Array, c: Color) -> void:
+	func set_values(v: int, m: int, at: Array, c: Color, more := 0) -> void:
 		value = v
 		maximum = m
 		marks = at
 		color = c
+		extra = more
 		queue_redraw()
 
 	func _draw() -> void:
 		var r := Rect2(0, size.y / 2.0 - 6.0, size.x, 12.0)
 		draw_rect(r, Palette.BACKGROUND)
 		var k := clampf(float(value) / maxf(1.0, maximum), 0.0, 1.0)
+		var k2 := clampf(float(value + extra) / maxf(1.0, maximum), 0.0, 1.0)
+		if k2 > k:
+			var pale := Color(color, 0.35)
+			draw_rect(
+				Rect2(r.position.x + r.size.x * k, r.position.y, r.size.x * (k2 - k), r.size.y),
+				pale
+			)
 		draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), color)
 		draw_rect(r, Palette.PANEL_LINE, false, 1.0)
 		for at: int in marks:

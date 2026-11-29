@@ -1,13 +1,16 @@
 class_name WarpChecklist
 extends PanelContainer
 ## The warp checklist above the Warp button (SPEC Section 20.2): the fuel fee, the cargo
-## on the dock, the cargo with a wall jolt warning, and the incident of the jump. Each
-## row has a mark: a green check when it is clear, a yellow warning when it is not. It
-## reads view.run.checklist. It calculates nothing.
+## on the dock with the sale of its kit and the breaches, the cargo with a wall jolt
+## warning, and the incident of the jump. Each row has a mark: a green check when it is
+## clear, a yellow warning when it is not. It reads view.run.checklist. It calculates
+## nothing.
 
 const FEE_TEXT := "Fuel fee: {fee} cr"
 const NO_FEE_TEXT := "No fuel fee"
 const DOCK_TEXT := "Dock: {count} cargo left"
+const DOCK_KIT_TEXT := "Dock: {count} cargo left, kit sold for {credits} cr"
+const DOCK_BREACH_TEXT := "{breach} breached: -{fee} cr"
 const DOCK_EMPTY_TEXT := "Dock empty"
 const JOLT_TEXT := "Jolt risk: {count} cargo"
 const NO_JOLT_TEXT := "No jolt risk"
@@ -51,7 +54,13 @@ func _init() -> void:
 func set_view(run: Dictionary) -> void:
 	var c: Dictionary = run["checklist"]
 	_row(0, c["fee"] > 0, tr(FEE_TEXT).format({"fee": c["fee"]}), tr(NO_FEE_TEXT))
-	_row(1, c["dock"] > 0, tr(DOCK_TEXT).format({"count": c["dock"]}), tr(DOCK_EMPTY_TEXT))
+	# The warp sells the kit on the dock (SPEC Sections 9 and 20.2).
+	var dock := tr(DOCK_KIT_TEXT if c["kit_sale"] > 0 else DOCK_TEXT)
+	dock = dock.format({"count": c["dock"], "credits": c["kit_sale"]})
+	# The warp breaches the freight on the dock (SPEC Sections 15.4 and 20.2).
+	if c["breach"] > 0:
+		dock += "\n" + tr(DOCK_BREACH_TEXT).format({"breach": c["breach"], "fee": c["breach_fee"]})
+	_row(1, c["dock"] > 0, dock, tr(DOCK_EMPTY_TEXT))
 	_row(2, c["jolts"] > 0, tr(JOLT_TEXT).format({"count": c["jolts"]}), tr(NO_JOLT_TEXT))
 	var incident := ""
 	if c["incident"] != "":

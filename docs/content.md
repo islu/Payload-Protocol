@@ -33,7 +33,7 @@ This file has the design rules of the game content. The data files in `project/d
 
 ## First Content (Version 1)
 
-The first content has 43 freight in contracts, 6 kit, and the Hull Debris (SPEC Section 29.2). The freight has themes: supplies, tech, food, medical, contraband, weapons, robots, and Earth relics. The data files set the shapes and the values.
+The first content has 43 freight in contracts, 6 kit, the Hull Debris (SPEC Section 29.2), and the Hull Wreckage (the scrap of the events, SPEC Section 26.2). The freight has themes: supplies, tech, food, medical, contraband, weapons, robots, and Earth relics. The data files set the shapes and the values.
 
 ### Freight
 
@@ -122,5 +122,5 @@ The first content has 43 freight in contracts, 6 kit, and the Hull Debris (SPEC 
 ## Pilot Lines
 
 - MAGELLAN is calm, dry, and a little rude. It never blames itself.
-- Each event has 4 lines at least.
+- Each event has 4 lines at least. A line with `"needs_scrap": true` shows only when the run had scrap (SPEC Section 22).
 - Write each line in English first. Then add the zh-TW translation.

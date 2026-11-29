@@ -62,6 +62,9 @@ var cargo: Dictionary = {}
 var contracts: Array[ContractTemplate] = []
 ## The lines of each event: PackedStringArray by event.
 var lines: Dictionary = {}
+## The index of each line that needs scrap in the run: PackedInt32Array by event
+## (SPEC Section 22).
+var scrap_lines: Dictionary = {}
 ## The events of the stations, in the order of the IDs (SPEC Section 26).
 var events: Array[EventDef] = []
 ## The name and the rule text of each mod: {name, text} by ID (SPEC Section 27).
@@ -97,9 +100,13 @@ static func from_data(data: Dictionary) -> Catalog:
 		var line_set: Dictionary = files[name]
 		cat._check_id(str(line_set.get("id", "")), name, "lines")
 		var texts: PackedStringArray = []
+		var need_scrap := PackedInt32Array()
 		for line in line_set.get("lines", []):
+			if line.get("needs_scrap", false):
+				need_scrap.append(texts.size())
 			texts.append(str(line.get("text", "")))
 		cat.lines[name] = texts
+		cat.scrap_lines[name] = need_scrap
 	files = data.get("events", {})
 	for name: String in _sorted(files):
 		var e := EventDef.from_dict(files[name])

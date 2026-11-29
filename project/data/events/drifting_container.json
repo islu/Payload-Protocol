@@ -13,7 +13,7 @@
 				},
 				{
 					"type": "scrap",
-					"cargo": "steel_ingot"
+					"cargo": "hull_wreckage"
 				}
 			],
 			"reply": {

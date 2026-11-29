@@ -70,6 +70,7 @@ The arrival has these steps, in this order:
 - At each station, the shop offers 3 kit definitions. The seed and the leg select them from the kit pool in `rules.json`.
 - A purchase puts the kit on the dock. Each offer can be bought one time.
 - **Reroll** replaces the 3 offers. The first reroll at a station costs 2 credits. Each next reroll at the same station costs 2 credits more.
+- The tooltip of the Reroll button shows the kit pool of the leg: each kit that a reroll can offer.
 
 ### 17.2 Services
 
@@ -145,7 +146,7 @@ The arrival has these steps, in this order:
 
 - The second station of each leg has an event. The third station of each leg has an event with a chance of one half.
 - The seed selects the event of a station from the event templates in `project/data/events/`. A run does not show the same event two times.
-- The seed selects only from the templates whose choices can all happen when the station opens: no choice with a cost has an effect that cannot happen (Section 26.2). The credits do not count, because they change at the station. When no template is left, the station has no event.
+- The seed selects only from the templates whose choices can all happen when the station opens: no choice has an effect that cannot happen (Section 26.2). This includes the choices with no cost. Example: Helping Hand does not show when the hold has no scrap. The credits do not count, because they change at the station. When no template is left, the station has no event.
 - The event shows when the station opens, before the player can act (Section 20.8).
 
 ### 26.2 Event Contents
@@ -155,7 +156,7 @@ The arrival has these steps, in this order:
 - Each choice has a **reply**: the line of the speaker after the player selects it (Section 20.8).
 - One choice of each event has no cost.
 - The player must select one choice. The player cannot select a choice when its cost is more than the credits.
-- The player cannot select a choice with a cost when one of its effects cannot happen: a `clamp` effect at the maximum of clamps, a `mod` effect with no mod left, a `remove_step` effect when the next jump has 1 step, a `cancel_incident` effect when the next jump has no incident, or a `clear_scrap` effect with no scrap.
+- The player cannot select a choice with a cost when one of its effects cannot happen: a `clamp` effect at the maximum of clamps, a `mod` effect with no mod left, a `remove_step` effect when the next jump has 1 step, a `cancel_incident` effect when the next jump has no incident, an `add_incident` effect when the next jump has an incident of the same kind, or a `clear_scrap` effect with no scrap.
 - The effects happen in the order of the list:
 
 | Effect | Result |
@@ -163,7 +164,7 @@ The arrival has these steps, in this order:
 | `credits` | Adds a number of credits. The number can be less than 0. |
 | `kit` | Puts a kit of a definition on the dock, at no cost. |
 | `clamp` | Adds 1 clamp, up to the maximum (Section 17.2). |
-| `scrap` | Puts a scrap of a cargo definition on the dock. It has the shape of that definition. |
+| `scrap` | Puts a scrap of a cargo definition on the dock. It has the shape of that definition. The events use Hull Wreckage: a line of 3 cells that no contract has. |
 | `contract` | Adds the contract of a template to the contract board. The player can accept it or not (Section 15). |
 | `mod` | Starts a mod choice (Section 27.1). |
 | `payment` | Makes the payment of this leg smaller by a number of credits. The number can be less than 0: then the payment is larger. |
@@ -198,7 +199,7 @@ A **mod** is a permanent part of the ship. It uses no cell of the hold. The play
 | **Shock Floor** | A cargo with a cell in the bottom row takes each hit with a force 1 less, and 0 at least. This includes the wall jolt. |
 | **Cryo Line** | A Cooler keeps each Perishable cargo within 2 cells fresh, not only the cargo next to it (Section 12.1). |
 | **Padded Walls** | Each wall jolt has a force 1 less, and 0 at least (Section 10.4). |
-| **Gravity Damper** | The weight value of heavy cargo is 2 for the force of its hits and its wall jolt. Its mass does not change. |
+| **Gravity Damper** | The weight value of heavy cargo is 2 for the force of its hits, its wall jolt, and its presses. Its mass does not change. |
 | **Array Power** | A Battery powers each Shield within 2 cells, not only the Shields next to it (Section 12.2). |
 | **Insurance** | At the arrival, each piece of an accepted contract that is scrap, spoiled, or lost pays half of its pay, rounded down. A breached piece does not pay. |
 | **Blast Doors** | The blast area of an explosion has no diagonal cells (Section 11.2). |

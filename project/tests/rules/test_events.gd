@@ -502,8 +502,11 @@ func _reset_event() -> void:
 	run.events_seen.clear()
 
 
-## Makes the catalog have only one event: its first choice has a cost and the effect.
-func _only_event(effect: String) -> void:
+## Makes the catalog have only one event: its first choice has the cost and the effect,
+## with the keys of args.
+func _only_event(effect: String, cost := 8, args := {}) -> void:
+	var f := {"type": effect}
+	f.merge(args)
 	var e := (
 		EventDef
 		. from_dict(
@@ -516,8 +519,8 @@ func _only_event(effect: String) -> void:
 				[
 					{
 						"text": "Pay",
-						"cost": 8,
-						"effects": [{"type": effect}],
+						"cost": cost,
+						"effects": [f],
 						"reply": {"text": "Reply pay"},
 					},
 					{"text": "Ignore", "effects": [], "reply": {"text": "Reply ignore"}},
@@ -573,4 +576,41 @@ func test_event_filter_ignores_the_credits() -> void:
 		run.phase,
 		Defs.PHASE_EVENT,
 		"the filter does not count the credits: they change at the station (SPEC Section 26.1)"
+	)
+
+
+func test_free_choice_filters_the_event() -> void:
+	_only_event(Defs.EFFECT_CLEAR_SCRAP, 0)
+	_open(2)
+	eq(
+		run.phase,
+		Defs.PHASE_STATION,
+		"with no scrap, a free clear cannot happen either: no event (SPEC Section 26.1)"
+	)
+
+
+func test_add_incident_of_the_same_kind() -> void:
+	_only_event(Defs.EFFECT_ADD_INCIDENT, 0, {"incident": Defs.INCIDENT_METEOR})
+	var choice: Dictionary = run.cat.events[0].choices[0]
+	run.incident = {}
+	eq(
+		StationEvents.effects_error(run, choice),
+		"",
+		"with no incident, a meteor can come (SPEC Section 26.2)"
+	)
+	run.incident = {"kind": Defs.INCIDENT_ION_PULSE, "y": 0}
+	eq(
+		StationEvents.effects_error(run, choice),
+		"",
+		"a meteor can replace an incident of a different kind (SPEC Section 26.2)"
+	)
+	run.incident = {"kind": Defs.INCIDENT_METEOR, "x": 0}
+	eq(
+		StationEvents.effects_error(run, choice),
+		Run.SAME_INCIDENT_TEXT,
+		"a meteor cannot come when the next jump has a meteor already (SPEC Section 26.2)"
+	)
+	check(
+		not StationEvents.can_happen(run, run.cat.events[0]),
+		"then the event does not show (SPEC Section 26.1)"
 	)

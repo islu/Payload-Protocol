@@ -96,6 +96,10 @@ msgid "The next jump has no incident."
 msgstr ""
 
 #: project/rules/run.gd
+msgid "The next jump has that incident already."
+msgstr ""
+
+#: project/rules/run.gd
 msgid "You have no scrap."
 msgstr ""
 
@@ -312,7 +316,7 @@ msgid ""
 "[b]The warp[/b]\n"
 "\n"
 "• Each shift step slides all cargo to a wall or a stopped cargo.\n"
-"• Force = weight × cells slid. Light {light}, standard {standard}, heavy {heavy}.\n"
+"• Force = weight × cells slid. Light {light}, standard {standard}, heavy {heavy}. Cargo with no Fragile, Volatile, or Fluid trait does not break.\n"
 "• Cargo at the front wall takes a jolt. Cargo that does not slide presses on the cargo in front of it. From leg 2, the last step is a fork."
 msgstr ""
 
@@ -579,6 +583,18 @@ msgstr ""
 msgid "Mass {mass}"
 msgstr ""
 
+#: project/scenes/station/cargo_tip.gd
+msgid "Wall jolt: force {force}"
+msgstr ""
+
+#: project/scenes/station/cargo_tip.gd
+msgid "Jolt risk: its wall jolt in step 1 makes it react."
+msgstr ""
+
+#: project/scenes/station/cargo_tip.gd
+msgid "Jolt risk: the cargo behind it presses on it in step 1."
+msgstr ""
+
 #: project/scenes/station/contract_card.gd
 msgid "Accept"
 msgstr ""
@@ -720,6 +736,10 @@ msgid "Reroll ({price} cr)"
 msgstr ""
 
 #: project/scenes/station/shop_panel.gd
+msgid "A reroll can offer"
+msgstr ""
+
+#: project/scenes/station/shop_panel.gd
 msgid "Services"
 msgstr ""
 
@@ -840,6 +860,14 @@ msgid "Stasis Bay: kit and scrap"
 msgstr ""
 
 #: project/scenes/station/station_screen.gd
+msgid "Payments"
+msgstr ""
+
+#: project/scenes/station/station_screen.gd
+msgid "Leg {leg}: {payment} cr"
+msgstr ""
+
+#: project/scenes/station/station_screen.gd
 msgid "Stasis Bay"
 msgstr ""
 
@@ -867,6 +895,10 @@ msgstr ""
 msgid "Too heavy: {max} at most"
 msgstr ""
 
+#: project/scenes/station/top_bar.gd
+msgid "+{dock} on the dock"
+msgstr ""
+
 #: project/scenes/station/warp_checklist.gd
 msgid "Fuel fee: {fee} cr"
 msgstr ""
@@ -877,6 +909,14 @@ msgstr ""
 
 #: project/scenes/station/warp_checklist.gd
 msgid "Dock: {count} cargo left"
+msgstr ""
+
+#: project/scenes/station/warp_checklist.gd
+msgid "Dock: {count} cargo left, kit sold for {credits} cr"
+msgstr ""
+
+#: project/scenes/station/warp_checklist.gd
+msgid "{breach} breached: -{fee} cr"
 msgstr ""
 
 #: project/scenes/station/warp_checklist.gd
@@ -913,6 +953,22 @@ msgstr ""
 
 #: project/scenes/warp/report_panel.gd
 msgid "Bonus missed"
+msgstr ""
+
+#: project/scenes/warp/report_panel.gd
+msgid "Bonus missed: a piece is not delivered"
+msgstr ""
+
+#: project/scenes/warp/report_panel.gd
+msgid "Bonus missed: a piece is out of the zone"
+msgstr ""
+
+#: project/scenes/warp/report_panel.gd
+msgid "Bonus missed: a piece is next to the trait"
+msgstr ""
+
+#: project/scenes/warp/report_panel.gd
+msgid "Insurance +{insurance}: half the pay of each lost piece, rounded down"
 msgstr ""
 
 #: project/scenes/warp/report_panel.gd
@@ -1098,6 +1154,10 @@ msgstr ""
 
 #: project/data/cargo/hull_debris.json
 msgid "Hull Debris"
+msgstr ""
+
+#: project/data/cargo/hull_wreckage.json
+msgid "Hull Wreckage"
 msgstr ""
 
 #: project/data/cargo/hydroponic_garden.json
@@ -2249,7 +2309,7 @@ msgid "Gravity Damper"
 msgstr ""
 
 #: project/data/mods/gravity_damper.json
-msgid "Heavy cargo hits with the force of standard cargo. Its mass does not change."
+msgid "Heavy cargo hits, jolts, and presses with the force of standard cargo. Its mass does not change."
 msgstr ""
 
 #: project/data/mods/insurance.json

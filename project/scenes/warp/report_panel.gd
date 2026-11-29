@@ -12,6 +12,13 @@ const CONTINUE_TEXT := "Continue"
 const REPLAY_TEXT := "Replay (slow)"
 const BONUS_TEXT := "Bonus +{bonus}"
 const BONUS_MISSED_TEXT := "Bonus missed"
+## The cause of a missed bonus (SPEC Section 20.4).
+const MISS_TEXT := {
+	Defs.MISS_NOT_DELIVERED: "Bonus missed: a piece is not delivered",
+	Defs.MISS_ZONE: "Bonus missed: a piece is out of the zone",
+	Defs.MISS_NEXT_TO: "Bonus missed: a piece is next to the trait",
+}
+const INSURANCE_TEXT := "Insurance +{insurance}: half the pay of each lost piece, rounded down"
 const BREACH_TEXT := "Breach -{breach}"
 const PENALTY_TEXT := "Penalty -{penalty}"
 const COUNT_TEXT := "×{count}"
@@ -189,7 +196,10 @@ func _card(k: Dictionary) -> void:
 		row.add_child(_group(g))
 	var notes := PackedStringArray()
 	if k["has_bonus"]:
-		notes.append(tr(BONUS_TEXT).format(k) if k["bonus_met"] else tr(BONUS_MISSED_TEXT))
+		var missed: String = MISS_TEXT.get(k.get("bonus_miss", ""), BONUS_MISSED_TEXT)
+		notes.append(tr(BONUS_TEXT).format(k) if k["bonus_met"] else tr(missed))
+	if k.get("insurance", 0) > 0:
+		notes.append(tr(INSURANCE_TEXT).format(k))
 	if k["breach"] > 0:
 		notes.append(tr(BREACH_TEXT).format(k))
 	if k.get("penalty", 0) > 0:

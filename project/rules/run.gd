@@ -29,6 +29,7 @@ const BAY_FREIGHT_TEXT := "Freight cannot go in the stasis bay."
 const NO_MOD_LEFT_TEXT := "The ship has each mod already."
 const LAST_STEP_TEXT := "The next jump has 1 shift step only."
 const NO_INCIDENT_TEXT := "The next jump has no incident."
+const SAME_INCIDENT_TEXT := "The next jump has that incident already."
 const NO_SCRAP_TEXT := "You have no scrap."
 const CANNOT_SELL_TEXT := "You can sell only kit."
 const NOT_SCRAP_TEXT := "That cargo is not scrap."
@@ -889,18 +890,24 @@ func _leave_dock(warp_log: Dictionary) -> void:
 
 
 ## Selects a line of an event with the line stream of the seed. It does not
-## select the same line two times in a row (SPEC Section 22).
+## select the same line two times in a row. A line that needs scrap shows only when
+## the run had scrap (SPEC Section 22).
 func say(line_event: String) -> void:
 	var texts: PackedStringArray = cat.lines.get(line_event, PackedStringArray())
-	if texts.is_empty():
+	var ok := []
+	var need_scrap: PackedInt32Array = cat.scrap_lines.get(line_event, PackedInt32Array())
+	for t in texts.size():
+		if stats["scrapped"] > 0 or not need_scrap.has(t):
+			ok.append(t)
+	if ok.is_empty():
 		line = ""
 		return
-	var n := texts.size()
-	var i := line_rng.randi_range(0, n - 1)
-	if n > 1 and _last_line.get(line_event, -1) == i:
-		i = (i + 1 + line_rng.randi_range(0, n - 2)) % n
-	_last_line[line_event] = i
-	line = texts[i]
+	var n := ok.size()
+	var k := line_rng.randi_range(0, n - 1)
+	if n > 1 and _last_line.get(line_event, -1) == ok[k]:
+		k = (k + 1 + line_rng.randi_range(0, n - 2)) % n
+	_last_line[line_event] = ok[k]
+	line = texts[ok[k]]
 
 
 ## Returns n different items of a list, in a random order.

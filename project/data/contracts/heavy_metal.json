@@ -3,7 +3,7 @@
 	"legs": [1, 2],
 	"client_name": "Ironworks Guild",
 	"freight": ["steel_ingot", "steel_ingot"],
-	"pay": 6,
+	"pay": 9,
 	"bonus": {
 		"type": "zone",
 		"pay": 6,

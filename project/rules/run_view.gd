@@ -46,24 +46,36 @@ static func terms(cat: Catalog, run: Run = null) -> Array:
 	return out
 
 
-## Returns the IDs of the cargo that would react to its wall jolt or a press in the
-## first shift step, as a set (SPEC Sections 10.4, 10.5, and 12.3).
+## Returns the cargo that would react to its wall jolt or a press in the first shift
+## step: the cause (Defs.JOLT_WALL or Defs.JOLT_PRESS) by ID (SPEC Sections 10.4, 10.5,
+## and 12.3).
 static func jolt_risks(run: Run) -> Dictionary:
 	var out := {}
-	var forces := Shift.first_step_forces(run)
+	var causes := {}
+	var forces := Shift.first_step_forces(run, causes)
 	for id: int in forces:
 		if Shift.reaction_at(run, run.cargo[id], forces[id]) != "":
-			out[id] = true
+			out[id] = causes.get(id, Defs.JOLT_WALL)
 	return out
 
 
 ## Returns the warp checklist (SPEC Section 20.2): the fuel fee, the number of cargo on
-## the dock, the number of cargo with a wall jolt warning, and the kind of the incident
-## of the jump ("" with no incident). risky is the result of jolt_risks.
+## the dock, the credits of the kit on the dock at the warp, the freight on the dock
+## that the warp breaches and its fees, the number of cargo with a wall jolt warning,
+## and the kind of the incident of the jump ("" with no incident). risky is the result
+## of jolt_risks.
 static func checklist(run: Run, risky: Dictionary) -> Dictionary:
+	# The warp breaches the freight of a contract on the dock (SPEC Section 15.4).
+	var breach := run.dock.filter(
+		func(id: int) -> bool:
+			return run.cargo[id].kind == Defs.KIND_FREIGHT and run.cargo[id].contract != 0
+	)
 	return {
 		"fee": run.fuel_fee(),
 		"dock": run.dock.size(),
+		"kit_sale": dock_kit_sale(run),
+		"breach": breach.size(),
+		"breach_fee": breach.size() * run.cat.price("breach_fee"),
 		"jolts": risky.size(),
 		"incident": str(run.incident.get("kind", "")),
 	}
@@ -165,6 +177,7 @@ static func view(run: Run) -> Dictionary:
 		"jumps_to_payment": cat.jumps(run.leg) - run.jump + 1,
 		"credits": run.credits,
 		"payment": run.payment(),
+		"payments": payments(run),
 		"clamps": run.clamps,
 		"free_clamps": run.free_clamps(),
 		"hold": {"columns": run.columns, "rows": run.rows},
@@ -179,6 +192,7 @@ static func view(run: Run) -> Dictionary:
 		"mass":
 		{
 			"hold": run.hold_mass(),
+			"dock": dock_mass(run),
 			"limit": run.mass_limit,
 			"max": run.max_mass(),
 			"fee": run.fuel_fee(),
@@ -207,6 +221,8 @@ static func view(run: Run) -> Dictionary:
 		var c: Cargo = run.cargo[id]
 		var cv := _cargo(run, c, bay if c.in_bay else hold, powered)
 		cv["jolt_risk"] = risky.has(id)
+		cv["jolt_cause"] = risky.get(id, "")
+		cv["jolt_force"] = Shift.jolt_force(run, c)
 		v["cargo"].append(cv)
 	var carried := _carried_mass(run)
 	for i in run.contracts.size():
@@ -238,6 +254,7 @@ static func view(run: Run) -> Dictionary:
 		"offers": offers,
 		"reroll_price": run.reroll_price(),
 		"reroll_afford": run.reroll_price() <= run.credits,
+		"kit_pool": kit_pool(run),
 		"clamp_price": cat.price("clamp"),
 		"clamp_afford": cat.price("clamp") <= run.credits,
 		"clamp_max": cat.price("clamp_max"),
@@ -301,6 +318,41 @@ static func view(run: Run) -> Dictionary:
 			},
 		}
 	return v
+
+
+## Returns the mass of the cargo on the dock: the top bar adds it (SPEC Section 20.2).
+static func dock_mass(run: Run) -> int:
+	var total := 0
+	for id: int in run.dock:
+		total += run.cargo_mass(run.cargo[id])
+	return total
+
+
+## Returns the name of each kit that a reroll can offer in this leg (SPEC Section 17.1).
+static func kit_pool(run: Run) -> Array:
+	var out := []
+	for id: String in run.cat.legs[run.leg - 1]["kit_pool"]:
+		out.append(run.cat.cargo[id].name)
+	return out
+
+
+## Returns the credits of the kit on the dock: the warp sells it (SPEC Section 9).
+static func dock_kit_sale(run: Run) -> int:
+	var total := 0
+	for id: int in run.dock:
+		var c: Cargo = run.cargo[id]
+		if c.kind == Defs.KIND_KIT:
+			total += run.sell_price(c.def)
+	return total
+
+
+## Returns the payment of each leg: the payment of this leg now, and the payment of
+## the data for the other legs (SPEC Section 20.2).
+static func payments(run: Run) -> Array:
+	var out := []
+	for i in run.cat.legs.size():
+		out.append(run.payment() if i + 1 == run.leg else int(run.cat.legs[i]["payment"]))
+	return out
 
 
 ## Returns a row for each leg that started: {leg, payment, paid, net}. The net of a

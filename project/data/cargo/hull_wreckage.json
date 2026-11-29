@@ -1,0 +1,8 @@
+{
+	"id": "hull_wreckage",
+	"name": "Hull Wreckage",
+	"kind": "freight",
+	"weight": "light",
+	"traits": [],
+	"shape": [[0, 0], [1, 0], [2, 0]]
+}

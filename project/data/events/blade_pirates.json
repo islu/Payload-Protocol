@@ -17,7 +17,7 @@
 			"effects": [
 				{
 					"type": "scrap",
-					"cargo": "steel_ingot"
+					"cargo": "hull_wreckage"
 				},
 				{
 					"type": "add_step",

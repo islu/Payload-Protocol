@@ -21,7 +21,7 @@ const DEFAULT_SESSION := "playtest/sessions/session.json"
 const ACTIONS := {
 	"accept": "accept <contract>",
 	"cancel": "cancel <contract>",
-	"place": "place <cargo> <x> <y> [rot 0-3]",
+	"place": "place <cargo> <x> <y> [<rot 0-3>] (example: place 4 1 2 1)",
 	"dock": "dock <cargo>",
 	"rotate": "rotate <cargo>",
 	"clamp": "clamp <cargo>",
@@ -29,7 +29,7 @@ const ACTIONS := {
 	"buy": "buy <offer>",
 	"reroll": "reroll",
 	"buyclamp": "buyclamp",
-	"placebay": "placebay <cargo> <x> <y> [rot 0-3] (puts it in the stasis bay)",
+	"placebay": "placebay <cargo> <x> <y> [<rot 0-3>] (puts it in the stasis bay)",
 	"bay": "bay (buys the stasis bay, or makes it larger)",
 	"reinforce": "reinforce (adds to the mass limit)",
 	"loadall": "loadall (puts each dock cargo in the first place that fits)",
@@ -65,6 +65,9 @@ const COMMANDS := {
 var _out: PackedStringArray = []
 ## The steps of the tutorial, or null in a normal run (SPEC Section 23.4).
 var _tut: Tutorial
+## The last pilot line that the output showed: a line shows again only after a change.
+## "look" shows it always.
+var _said := ""
 
 
 func _initialize() -> void:
@@ -99,17 +102,19 @@ func _command(path: String, args: Array) -> int:
 		var tutorial: bool = args.size() > 1 and args[1] == "tutorial"
 		var run_seed := 1 if tutorial else (int(args[1]) if args.size() > 1 else randi() + 1)
 		var session := {"seed": run_seed, "actions": [], "tutorial": tutorial}
-		_write(path, session)
 		var first := RunRecord.new(cat, run_seed, tutorial)
 		if tutorial:
 			_tut = Tutorial.new(cat.tutorial)
 			_tut.update(first.run)
 		_render(first.run)
+		session["said"] = _said
+		_write(path, session)
 		return 0
 	var session := _read(path)
 	if session.is_empty():
 		_say("no session at %s. Start one: new [seed]" % path)
 		return 1
+	_said = str(session.get("said", ""))
 	var rec := RunRecord.new(cat, int(session["seed"]), session.get("tutorial", false))
 	if session.get("tutorial", false):
 		_tut = Tutorial.new(cat.tutorial)
@@ -121,6 +126,7 @@ func _command(path: String, args: Array) -> int:
 			return 1
 	match args[0]:
 		"look":
+			_said = ""
 			_render(rec.run)
 			return 0
 		"history":
@@ -129,15 +135,22 @@ func _command(path: String, args: Array) -> int:
 			return 0
 		"do":
 			var steps := " ".join(args.slice(1)).split(";", false)
-			for s in steps:
-				var parts := Array(s.strip_edges().split(" ", false))
+			for i in steps.size():
+				var parts := Array(steps[i].strip_edges().split(" ", false))
 				if not _step(rec, session, parts):
+					if i < steps.size() - 1:
+						_say(
+							(
+								"STOPPED at action %d of %d (%s). The other actions did not run."
+								% [i + 1, steps.size(), steps[i].strip_edges()]
+							)
+						)
 					break
-			_write(path, session)
 		_:
 			_step(rec, session, args)
-			_write(path, session)
 	_render(rec.run)
+	session["said"] = _said
+	_write(path, session)
 	return 0
 
 
@@ -174,7 +187,9 @@ func _step(rec: RunRecord, session: Dictionary, parts: Array) -> bool:
 
 ## Returns the action of a command: {name, args}, or {} for an unknown command.
 func _action(run: Run, parts: Array) -> Dictionary:
-	var args := parts.slice(1).map(func(v: String) -> int: return int(v))
+	# "rot" before the rotation is optional: "place 4 1 2 rot 1" is "place 4 1 2 1".
+	var words := parts.slice(1).filter(func(v: String) -> bool: return v != "rot")
+	var args := words.map(func(v: String) -> int: return int(v))
 	match parts[0]:
 		"place", "placebay":
 			while args.size() < 4:
@@ -234,6 +249,13 @@ func _usage() -> void:
 		_say("  " + ACTIONS[k])
 	_say("Cells: x goes right from 0, y goes down from 0. A rotation turns 90° clockwise.")
 	_say("A cargo has one ID. The grids show it, and the actions take it.")
+	_say(
+		(
+			"Force: a wall jolt or a press has the weight value of the cargo (light 1, standard 2,"
+			+ " heavy 3). A slide hit has the weight value times the distance."
+		)
+	)
+	_say("A cargo with no Fragile, Volatile, or Fluid trait does not break from a hit.")
 
 
 # --- Render: only what the player sees ---
@@ -286,6 +308,13 @@ func _render_run(run: Run) -> void:
 			% [v["payment"], v["jumps_to_payment"], v["free_clamps"], v["clamps"]]
 		)
 	_say(head)
+	if v["phase"] != Defs.PHASE_END:
+		var pays := PackedStringArray()
+		for i in v["payments"].size():
+			pays.append(
+				"leg %d: %d%s" % [i + 1, v["payments"][i], " (now)" if i + 1 == v["leg"] else ""]
+			)
+		_say("Payments: " + " · ".join(pays))
 	var m: Dictionary = v["mass"]
 	var over := ""
 	match m["state"]:
@@ -293,9 +322,15 @@ func _render_run(run: Run) -> void:
 			over = " · TOO HEAVY TO WARP (max %d)" % m["max"]
 		Defs.MASS_FEE:
 			over = " · fuel fee %d at the warp" % m["fee"]
-	_say("Mass %d/%d (max %d)%s" % [m["hold"], m["limit"], m["max"], over])
-	if v["line"] != "":
+	_say(
+		(
+			"Mass %d/%d (a fuel fee above %d, max %d to warp) · +%d on the dock%s"
+			% [m["hold"], m["limit"], m["limit"], m["max"], m["dock"], over]
+		)
+	)
+	if v["line"] != "" and v["line"] != _said:
 		_say(GameText.pilot_name() + ": " + v["line"])
+	_said = v["line"]
 	if not v["mods"].is_empty():
 		var mods := PackedStringArray()
 		for mod: Dictionary in v["mods"]:
@@ -427,7 +462,14 @@ func _render_station(v: Dictionary) -> void:
 		)
 		_say(wall_text % v["front_wall"].to_upper())
 	_render_hold(v)
-	_say("Dock:" + ("" if not v["dock"].is_empty() else " (empty)"))
+	var sale: int = v["checklist"]["kit_sale"]
+	var dock_note := " (the warp sells its kit for %d)" % sale if sale > 0 else ""
+	var breach: int = v["checklist"]["breach"]
+	if breach > 0:
+		dock_note += (
+			" (the warp breaches %d freight: -%d)" % [breach, v["checklist"]["breach_fee"]]
+		)
+	_say("Dock:" + ("" if not v["dock"].is_empty() else " (empty)") + dock_note)
 	for c: Dictionary in v["cargo"]:
 		if not c["in_hold"] and not c["in_bay"]:
 			_say("  " + _cargo_line(c) + "  shape " + _shape_text(c["shape"]))
@@ -444,6 +486,7 @@ func _render_station(v: Dictionary) -> void:
 		var bonus := ""
 		if not k["bonus"].is_empty():
 			bonus = " · bonus +%d: %s" % [k["bonus"]["pay"], GameText.format(k["bonus"]["text"])]
+			bonus += _zone_text(k["bonus"]["zone"], v["hold"])
 		if k["penalty"] > 0:
 			bonus += " · VIP penalty %d if a piece is not delivered" % k["penalty"]
 		if k["carried"]:
@@ -451,7 +494,8 @@ func _render_station(v: Dictionary) -> void:
 		elif k["jumps"] > 1:
 			bonus += " · LONG: delivered after %d jumps" % k["jumps"]
 		for tag: String in k["tags"]:
-			bonus += " · [%s]" % tag
+			# The tag changes only the look of the card (SPEC Section 30.4).
+			bonus += " · [%s: a tag only, no other rule]" % tag
 		_say(
 			(
 				"  [%d]%s %s: %s · mass %d · pay %d each%s"
@@ -533,6 +577,26 @@ func _render_hold(v: Dictionary) -> void:
 		_say("  link %s: %s-%s" % [l["kind"], str(l["from"]), str(l["to"])])
 
 
+## The rows or the columns of the zone of a bonus, or "" (SPEC Section 15.3).
+func _zone_text(zone: Array, hold: Dictionary) -> String:
+	if zone.is_empty():
+		return ""
+	var xs := {}
+	var ys := {}
+	for z: Dictionary in zone:
+		xs[z["x"]] = true
+		ys[z["y"]] = true
+	if xs.size() == hold["columns"]:
+		return " (zone: rows y=%s)" % ",".join(PackedStringArray(_sorted_keys(ys)))
+	return " (zone: columns x=%s)" % ",".join(PackedStringArray(_sorted_keys(xs)))
+
+
+static func _sorted_keys(d: Dictionary) -> Array:
+	var keys := d.keys()
+	keys.sort()
+	return keys.map(func(k: int) -> String: return str(k))
+
+
 ## The stasis bay: its own cells from (0, 0). The warp does not move or hit it (SPEC Section 31).
 func _render_bay(v: Dictionary) -> void:
 	var size: Dictionary = v["shock_bay"]
@@ -576,12 +640,17 @@ func _cargo_line(c: Dictionary) -> String:
 		tags.append("sells %d" % c["sell_price"])
 	if c["kind"] == Defs.KIND_SCRAP:
 		tags.append("clear %d" % c["clear_price"])
+	if c["in_hold"]:
+		tags.append("wall jolt %d" % c["jolt_force"])
 	if c["no_cooler"]:
 		tags.append("NO COOLER")
 	if c["no_power"]:
 		tags.append("NO POWER")
-	if c.get("jolt_risk", false):
-		tags.append("JOLT RISK at the front wall")
+	match c.get("jolt_cause", ""):
+		Defs.JOLT_WALL:
+			tags.append("JOLT RISK: its wall jolt")
+		Defs.JOLT_PRESS:
+			tags.append("JOLT RISK: a press from behind")
 	var where := ""
 	if c["in_hold"] or c["in_bay"]:
 		where = (
@@ -650,7 +719,7 @@ func _incident_text(inc: Dictionary) -> String:
 		Defs.INCIDENT_ION_PULSE:
 			return "ION PULSE on row y=%d (each Electronic cargo there shorts)" % inc["y"]
 	return (
-		"HULL BREACH at cell %d %d (a debris, or the cargo there becomes scrap)"
+		"HULL BREACH at cell x=%d y=%d (a debris, or the cargo there becomes scrap)"
 		% [inc["x"], inc["y"]]
 	)
 
@@ -684,6 +753,8 @@ func _render_events(step: Dictionary) -> void:
 		else:
 			var target := "the wall" if h["wall"] else str(h["other"])
 			line = "%d hits %s with force %d" % [h["cargo"], target, h["force"]]
+		if h.get("floor", 0) > 0:
+			line += " (Shock Floor -%d)" % h["floor"]
 		var started := PackedStringArray()
 		for r: Dictionary in reactions:
 			if r["cause"] < 0 and (r["cargo"] == h["cargo"] or r["cargo"] == h["other"]):
@@ -709,9 +780,11 @@ func _render_arrival(v: Dictionary) -> void:
 		var bonus := ""
 		if k["has_bonus"]:
 			bonus = " · bonus %s" % (str(k["bonus"]) if k["bonus_met"] else "missed")
+			if not k["bonus_met"]:
+				bonus += " (%s)" % str(k["bonus_miss"]).replace("_", " ")
 		_say(
 			(
-				"  %s: %s · pay %d%s · insurance %d · breach %d"
+				"  %s: %s · pay %d%s · insurance %d (half of each lost piece, rounded down) · breach %d"
 				% [
 					k["client_name"],
 					", ".join(pieces),

@@ -310,3 +310,20 @@ func test_new_mod_values_come_from_data() -> void:
 		2,
 		"the less of Trade License comes from its data (SPEC Section 27.2)"
 	)
+
+
+func test_shock_floor_marks_the_hit() -> void:
+	run.mods.append(Defs.MOD_SHOCK_FLOOR)
+	var low := put("vase", 2, 5)
+	var high := put("vase", 2, 0)
+	var logs := shift([Defs.DIR_LEFT])
+	eq(
+		hits_of(logs[0], low.id)[0]["floor"],
+		1,
+		"the hit tells the force that the Shock Floor took (SPEC Section 21.2)"
+	)
+	eq(
+		hits_of(logs[0], high.id)[0]["floor"],
+		0,
+		"out of the bottom row, the Shock Floor takes nothing (SPEC Section 21.2)"
+	)

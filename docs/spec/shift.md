@@ -139,7 +139,7 @@ A **link** is a rule between two cargo that are next to each other.
 - A Shield with no power shows a "no power" icon. Its tooltip tells why: no Battery is next to it, or the Magnetic Storm.
 - In a Magnetic Storm, no line connects a Battery and a Shield: they have no link.
 - The hold marks the front wall of the first shift step of the next jump (Section 10.4) with yellow and black stripes on the bulkhead of that wall (Section 21.6).
-- Each cargo shows a warning icon when its wall jolt or a press in the first step would make it react (Sections 10.5 and 11). The station shows this for the first step only: the places in the next steps depend on the slides.
+- Each cargo shows a warning icon when its wall jolt or a press in the first step would make it react (Sections 10.5 and 11). Its tooltip tells the cause: the wall jolt, or the press of the cargo behind it. The station shows this for the first step only: the places in the next steps depend on the slides.
 
 ## 13. Clamps
 

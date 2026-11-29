@@ -6,7 +6,7 @@
 	"choices": [
 		{
 			"text": "Pay them.",
-			"cost": 8,
+			"cost": 5,
 			"effects": [],
 			"reply": {
 				"text": "Smart pilot. The route is open. For now."
@@ -17,7 +17,7 @@
 			"effects": [
 				{
 					"type": "scrap",
-					"cargo": "steel_ingot"
+					"cargo": "hull_wreckage"
 				},
 				{
 					"type": "add_incident",

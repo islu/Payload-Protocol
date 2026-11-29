@@ -70,6 +70,10 @@
  "hull_debris": {
   "source": "sorted/scifi-items/hull-plate-metal-panel-armor-piece_20260225_124015.png"
  },
+ "hull_wreckage": {
+  "source": "sorted/scifi-items/hull-plate-metal-panel-armor-piece_20260225_124015.png",
+  "repeat": 3
+ },
  "hydroponic_garden": {
   "source": "sorted/scifi-pro/hydroponic-garden-plants-led-grow-lights-green-pods_20260225_012345.png",
   "scale": "fit"

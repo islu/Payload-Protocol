@@ -52,3 +52,49 @@ func test_ledger() -> void:
 		"the net is the credits after minus the credits before (SPEC Section 20.4)"
 	)
 	eq(ledger["net"], 8 - 5 + 3, "the net adds up the lines of the ledger (SPEC Section 20.4)")
+
+
+func test_bonus_miss_not_delivered() -> void:
+	accept(["k_vases"])
+	eq(run.place_cargo(run.dock[0], Vector2i(0, 5), 0), "", "place one vase")
+	warp_with([Defs.DIR_LEFT])
+	eq(
+		run.last_arrival["contracts"][0]["bonus_miss"],
+		Defs.MISS_NOT_DELIVERED,
+		"a missed bonus tells a piece that is not delivered (SPEC Section 20.4)"
+	)
+
+
+func test_bonus_miss_zone() -> void:
+	accept(["k_bars"])
+	eq(run.place_cargo(run.dock[0], Vector2i(3, 5), 0), "", "place the bar out of the zone")
+	warp_with([Defs.DIR_DOWN])
+	eq(
+		run.last_arrival["contracts"][0]["bonus_miss"],
+		Defs.MISS_ZONE,
+		"a missed bonus tells a piece out of the zone (SPEC Section 20.4)"
+	)
+
+
+func test_bonus_miss_next_to() -> void:
+	# The Shock Floor makes each wall jolt 1: the tank does not leak.
+	run.mods.append(Defs.MOD_SHOCK_FLOOR)
+	accept(["k_chips"])
+	eq(run.place_cargo(run.dock[0], Vector2i(0, 5), 0), "", "place a chip")
+	eq(run.place_cargo(run.dock[0], Vector2i(4, 5), 0), "", "place a chip")
+	put("tank", 1, 5)
+	warp_with([Defs.DIR_DOWN])
+	eq(
+		run.last_arrival["contracts"][0]["bonus_miss"],
+		Defs.MISS_NEXT_TO,
+		"a missed bonus tells a piece next to the trait (SPEC Section 20.4)"
+	)
+
+
+func test_bonus_met_has_no_miss() -> void:
+	accept(["k_boxes", "k_vases"])
+	for i in 4:
+		eq(run.place_cargo(run.dock[0], Vector2i(i, 5), 0), "", "place a piece")
+	warp_with([Defs.DIR_DOWN])
+	for k: Dictionary in run.last_arrival["contracts"]:
+		eq(k["bonus_miss"], "", "a bonus that pays, or no bonus, has no cause (SPEC Section 20.4)")

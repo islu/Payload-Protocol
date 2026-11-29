@@ -9,7 +9,8 @@ tools/art/cargo_art.json has an entry for each cargo ID:
   {"source": "<path at the FreePixel CDN>", "crop": [x, y, w, h], "scale": 0.5 or "fit", "offset": [x, y]}
 Only "source" is necessary. An isometric block can also have "longer" and "flatter"
 (pixels to add on its long axis, and to remove from its height) and "tint" ("#rrggbb",
-a new hue). tools/art/iso_block.py does these changes.
+a new hue). tools/art/iso_block.py does these changes. "repeat" (a number) puts copies
+of the image side by side: one image for a line of cells.
 
 For each cargo, the tool:
 1. Downloads the image to .local/art (not in git). The license does not let us
@@ -83,6 +84,16 @@ def load(entry: dict) -> Image.Image:
     return img.crop(img.getbbox())
 
 
+def repeat(img: Image.Image, n: int) -> Image.Image:
+    """Puts n copies of an image side by side."""
+    if n <= 1:
+        return img
+    row = Image.new("RGBA", (img.width * n, img.height), (0, 0, 0, 0))
+    for i in range(n):
+        row.alpha_composite(img, (img.width * i, 0))
+    return row
+
+
 def prune(folder: Path, known: set, suffixes: tuple) -> None:
     """Removes the files of a folder that are not in known: their entry left the table."""
     for f in folder.iterdir():
@@ -102,7 +113,7 @@ def make(cargo_id: str, entry: dict) -> None:
     cols = max(c[0] for c in shape) + 1
     rows = max(c[1] for c in shape) + 1
     box_w, box_h = cols * CELL, rows * CELL
-    img = load(entry)
+    img = repeat(load(entry), entry.get("repeat", 1))
     fit = min(box_w / img.width, box_h / img.height)
     scale = entry.get("scale", 1.0 if fit >= 1.0 else 0.5 if fit >= 0.5 else fit)
     if scale == "fit":

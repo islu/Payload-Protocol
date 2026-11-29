@@ -4,7 +4,8 @@ extends RefCounted
 ## data, {name, args}, so a record can be saved and played again. An undo plays the
 ## run again from the seed with no last action. The same seed and the same actions
 ## give the same run (SPEC Section 3), so a reroll after an undo gives the same offers.
-## Undo works only at a station, back to the arrival at it (SPEC Section 20.2).
+## Undo works only at a station, back to the arrival at it or to the purchase of a
+## Sensor (SPEC Section 20.2).
 
 const NOTHING_TEXT := "There is nothing to undo at this station."
 const UNKNOWN_TEXT := "There is no such action."
@@ -34,8 +35,7 @@ func act(name: String, args: Array = []) -> String:
 	if err != "":
 		return err
 	_actions.append({"name": name, "args": args.duplicate()})
-	# An action that leaves the station, or that opens one, cannot be undone.
-	if not at_station or run.phase != Defs.PHASE_STATION:
+	if _locks(run, at_station, name, args):
 		_station_start = _actions.size()
 	return ""
 
@@ -80,8 +80,19 @@ func _replay() -> void:
 	for i in _actions.size():
 		var at_station := run.phase == Defs.PHASE_STATION
 		apply(run, _actions[i]["name"], _actions[i]["args"])
-		if not at_station or run.phase != Defs.PHASE_STATION:
+		if _locks(run, at_station, _actions[i]["name"], _actions[i]["args"]):
 			_station_start = i + 1
+
+
+## Reports whether undo cannot go back past an action that worked: it leaves the
+## station or opens one, or it buys a Sensor, which shows the fork step (SPEC Section 20.2).
+static func _locks(r: Run, at_station: bool, name: String, args: Array) -> bool:
+	if not at_station or r.phase != Defs.PHASE_STATION:
+		return true
+	if name != Defs.ACT_BUY_KIT:
+		return false
+	var offer: Dictionary = r.shop[int(args[0])]
+	return offer["def"].traits.has(Defs.TRAIT_SENSOR)
 
 
 ## Does one action on a run, and returns its error text, or "".

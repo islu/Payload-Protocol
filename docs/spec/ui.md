@@ -19,7 +19,7 @@ The station screen has these areas:
 
 | Area | Position | Content |
 | --- | --- | --- |
-| Top bar | Top | Four groups: (1) the leg, and a dot for each jump of the leg; (2) the credits, and a bar of the credits against the payment of this leg, with the jumps before the payment; (3) a bar of the hold mass, with a mark at the mass limit and a mark at the maximum (Section 25). The environment of the leg is on the route bar (Section 28.1). A gear button at the right opens the pause menu (Section 20.7). |
+| Top bar | Top | Four groups: (1) the leg, and a dot for each jump of the leg; (2) the credits, and a bar of the credits against the payment of this leg, with the jumps before the payment. The tooltip of the bar shows the payments of all legs, and marks the payment of this leg; (3) a bar of the hold mass, with a mark at the mass limit and a mark at the maximum (Section 25). The bar adds the mass of the cargo on the dock in a pale color, and the text shows "+N on the dock". The environment of the leg is on the route bar (Section 28.1). A gear button at the right opens the pause menu (Section 20.7). |
 | Pilot box | Bottom left | The portrait and the line of the pilot, in a wide box (Section 22). |
 | Route bar | Center, above the hold | The route of the next jump, from left to right: the depart point (the ship), the incident (Section 29), each shift step in order (Section 18), and the arrive point (the station). A line joins the points. Each step is a card with a large arrow, its number, and its direction. A fork step shows its two directions and a question mark. The environment of the leg is a band below the line (Section 28). |
 | Contract board | Left, top | The 4 contracts, with Accept and Cancel buttons (Section 15). |
@@ -56,7 +56,9 @@ The shop and the services:
 The warp:
 
 - The **warp checklist** above the Launch button shows: the fuel fee, the number of cargo on the dock, the number of cargo with a wall jolt warning (Section 12.3), and the incident of the jump (Section 29.3).
-- An Undo button and Ctrl+Z take back the last action at this station: a placement, a contract, a purchase, a sale, a reroll, or a service. Undo does not go back past the arrival at the station. After an undo, the same action gives the same result again.
+- When kit is on the dock, the checklist shows the credits of its sale at the warp (Section 9).
+- When freight of an accepted contract is on the dock, the checklist shows the number of pieces that the warp breaches and their breach fees (Section 15.4). This includes the freight of a long contract on its way (Section 30.2).
+- An Undo button and Ctrl+Z take back the last action at this station: a placement, a contract, a purchase, a sale, a reroll, or a service. Undo does not go back past the arrival at the station. Undo does not go back past the purchase of a Sensor, because the player saw the fork step (Section 18). After an undo, the same action gives the same result again.
 
 ### 20.3 Warp
 
@@ -74,6 +76,8 @@ The warp:
 ### 20.4 Arrival Report
 
 - The report shows each contract: its pieces (delivered, scrap, spoiled, lost, or breached), its pay, and its bonus. A lost piece is a piece that an explosion removed.
+- A missed bonus shows its cause: a piece that is not delivered, a piece out of the zone, or a piece next to a cargo with the trait (Section 15.3).
+- Insurance shows its rule: half of the pay of each lost piece, rounded down for each piece (Section 27.2).
 - The report shows a card for each contract: the client, its pay, and its pieces. Pieces with the same freight and the same state share one image, with "×N" and an icon of the state.
 - Below the cards, a ledger shows the deliveries, the bonuses, the insurance (Section 27.2), the breach fees, the penalties (Section 30.1), the kit sold from the dock, the scrap cleared from the dock (Section 26.3), the fuel fee, and the net. Then it shows the credits before the warp and after the arrival.
 - Below the ledger, a bar shows the credits against the payment of the leg, with the payment and the jumps before it: "Payment 100 · 2 more jumps", or "Payment at the next stop".
@@ -113,7 +117,7 @@ The warp:
 - A bust portrait (the head and the shoulders only) is shorter. It has the same head size, and it stands at the bottom edge of the dialogue box: its head is lower.
 - The dialogue box shows the name of the speaker, the name of the event, its text, and a button for each choice. Each button shows the text of the choice, its cost, and its effects.
 - A choice that the player cannot select is disabled (Section 26.2).
-- Identical effects of a choice show as one text with a count, for example "Scrap on the dock: Steel Ingot ×2". A scrap effect also shows its mass.
+- Identical effects of a choice show as one text with a count, for example "Scrap on the dock: Hull Wreckage ×2". A scrap effect also shows its mass.
 - When the player selects a choice, the speaker replies with one line (Section 26.2). The dialogue box fades out, and the reply shows in a speech bubble. The dialogue box has the event and the choices; the bubble has only the words of the speaker.
 - The bubble is at the right of the head of the speaker, and its tail points to the speaker. A bust portrait has a lower head, so its bubble is lower too. The bubble shows the name of the speaker, the reply, and a Continue button. It pops out from its tail in 0.15 s. The full reply shows at once.
 - Enter, Space, and a click do the same as Continue.
@@ -148,6 +152,7 @@ The warp:
 ### 21.2 Hits
 
 - Each hit shows a spark flare at the contact edge that sprays back against the slide, and the force number above the cargo in large bold digits with a dark outline.
+- When the Shock Floor makes the force of a hit less, a small "-N" in the color of the Shock Floor shows next to the force number (Section 27.2).
 - The screen shakes. A larger force makes a larger shake. A setting turns the shake off (Section 23.1).
 - A hit with a force of 0 plays a soft sound. A hit with a force of 1 or more plays a metal hit sound. A larger force plays a louder sound.
 
@@ -197,7 +202,7 @@ The warp:
   - The station opens: a line about the hazard.
   - The arrival: a line about the result (all intact, a break, an explosion, a chain of explosions, a leak, a spoil, or no freight).
   - The payment screen: a line about the payment.
-  - The run end: a line about the win or the loss.
+  - The run end: a line about the win or the loss. A line can need scrap: then it shows only when the run had scrap.
 - `project/data/lines/` has the lines for each event. The game selects one line with the seed. It does not select the same line two times in a row.
 - The lines are funny and short. A line has 90 characters at most in English.
 
@@ -214,7 +219,7 @@ The warp:
 
 - How to Play has 4 pages. Each page has a large picture and 3 short points:
   1. Contracts and the hold: accept, drag, and rotate.
-  2. The warp: the slide, distance, weight, and force.
+  2. The warp: the slide, distance, weight, and force. A slide hit has the weight value times the distance. A cargo with no Fragile, Volatile, or Fluid trait does not break from a hit.
   3. Traits and reactions.
   4. Links, clamps, the shop, and payments.
 - Each picture shows the cargo images of Section 4.2.
