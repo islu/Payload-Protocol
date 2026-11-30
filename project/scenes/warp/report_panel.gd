@@ -18,7 +18,8 @@ const MISS_TEXT := {
 	Defs.MISS_ZONE: "Bonus missed: a piece is out of the zone",
 	Defs.MISS_NEXT_TO: "Bonus missed: a piece is next to the trait",
 }
-const INSURANCE_TEXT := "Insurance +{insurance}: half the pay of each lost piece, rounded down"
+# gdlint:ignore = max-line-length
+const INSURANCE_TEXT := "Insurance +{insurance}: half the pay of each scrap, spoiled, or lost piece, rounded down"
 const BREACH_TEXT := "Breach -{breach}"
 const PENALTY_TEXT := "Penalty -{penalty}"
 const COUNT_TEXT := "×{count}"

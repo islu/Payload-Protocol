@@ -76,6 +76,9 @@ This file keeps each problem that is found and not fixed yet. Each item is in on
 
 ## To Do
 
+- **[UX · Scenes] The read-only tooltips of the station need the mouse** (found 2026-11-30, by the CodeRabbit review of PR 2). SPEC Section 20.10 says that a tooltip shows when the keyboard focus is on its control. The payments group of the top bar, the stasis bay title, the clamp row, and the environment band cannot take the focus, so a keyboard player cannot see their tips.
+  To do                 Fix: give these controls `FOCUS_ALL` together, and check that the Tab order of the station stays clear. Do not fix only one of them.
+
 - **[Balance · Data] Tune the 24 events** (found 2026-11-21, by the user). The 18 new events of SPEC Section 26.2 have first values only. The user will tune all events later.
   To do                 Fix: play each event in a playtest, and give each one two real choices.
 

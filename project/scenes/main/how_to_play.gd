@@ -17,7 +17,7 @@ const PAGE_1_TEXT := """[b]Contracts and the hold[/b]
 const PAGE_2_TEXT := """[b]The warp[/b]
 
 • Each shift step slides all cargo to a wall or a stopped cargo.
-• Force = weight × cells slid. Light {light}, standard {standard}, heavy {heavy}. Cargo with no Fragile, Volatile, or Fluid trait does not break.
+• Force = weight × cells slid. Light {light}, standard {standard}, heavy {heavy}. Cargo with no Fragile, Volatile, or Fluid trait does not break from a hit.
 • Cargo at the front wall takes a jolt. Cargo that does not slide presses on the cargo in front of it. From leg 2, the last step is a fork."""
 const PAGE_3_TEXT := """[b]Traits and reactions[/b]
 

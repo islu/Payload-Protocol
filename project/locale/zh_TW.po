@@ -322,7 +322,7 @@ msgid ""
 "[b]The warp[/b]\n"
 "\n"
 "• Each shift step slides all cargo to a wall or a stopped cargo.\n"
-"• Force = weight × cells slid. Light {light}, standard {standard}, heavy {heavy}. Cargo with no Fragile, Volatile, or Fluid trait does not break.\n"
+"• Force = weight × cells slid. Light {light}, standard {standard}, heavy {heavy}. Cargo with no Fragile, Volatile, or Fluid trait does not break from a hit.\n"
 "• Cargo at the front wall takes a jolt. Cargo that does not slide presses on the cargo in front of it. From leg 2, the last step is a fork."
 msgstr ""
 "[b]跳躍[/b]\n"
@@ -993,8 +993,8 @@ msgid "Bonus missed: a piece is next to the trait"
 msgstr "沒拿到獎金：有一件貼著指定特性的貨物"
 
 #: project/scenes/warp/report_panel.gd
-msgid "Insurance +{insurance}: half the pay of each lost piece, rounded down"
-msgstr "保險 +{insurance}：每件損失貨物賠一半報酬，無條件捨去"
+msgid "Insurance +{insurance}: half the pay of each scrap, spoiled, or lost piece, rounded down"
+msgstr "保險 +{insurance}：每件變成廢鐵、腐爛或炸毀的貨物賠一半報酬，無條件捨去"
 
 #: project/scenes/warp/report_panel.gd
 msgid "Breach -{breach}"

@@ -784,7 +784,7 @@ func _render_arrival(v: Dictionary) -> void:
 				bonus += " (%s)" % str(k["bonus_miss"]).replace("_", " ")
 		_say(
 			(
-				"  %s: %s · pay %d%s · insurance %d (half of each lost piece, rounded down) · breach %d"
+				"  %s: %s · pay %d%s · insurance %d (half pay: scrap, spoiled, lost) · breach %d"
 				% [
 					k["client_name"],
 					", ".join(pieces),

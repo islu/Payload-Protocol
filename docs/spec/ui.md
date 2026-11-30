@@ -77,7 +77,7 @@ The warp:
 
 - The report shows each contract: its pieces (delivered, scrap, spoiled, lost, or breached), its pay, and its bonus. A lost piece is a piece that an explosion removed.
 - A missed bonus shows its cause: a piece that is not delivered, a piece out of the zone, or a piece next to a cargo with the trait (Section 15.3).
-- Insurance shows its rule: half of the pay of each lost piece, rounded down for each piece (Section 27.2).
+- Insurance shows its rule: half of the pay of each piece that is scrap, spoiled, or lost, rounded down for each piece. A breached piece does not pay (Section 27.2).
 - The report shows a card for each contract: the client, its pay, and its pieces. Pieces with the same freight and the same state share one image, with "×N" and an icon of the state.
 - Below the cards, a ledger shows the deliveries, the bonuses, the insurance (Section 27.2), the breach fees, the penalties (Section 30.1), the kit sold from the dock, the scrap cleared from the dock (Section 26.3), the fuel fee, and the net. Then it shows the credits before the warp and after the arrival.
 - Below the ledger, a bar shows the credits against the payment of the leg, with the payment and the jumps before it: "Payment 100 · 2 more jumps", or "Payment at the next stop".
