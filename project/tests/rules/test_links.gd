@@ -260,3 +260,21 @@ func test_link_within_2_cells() -> void:
 		[{"kind": Defs.LINK_POWER, "from": battery.id, "to": shield.id}],
 		"with Array Power, the link of a Battery within 2 cells shows (SPEC Sections 12.3 and 27.2)"
 	)
+
+
+func test_jolt_risk_cause() -> void:
+	# The first step is DOWN. The glass at the floor takes its wall jolt. In column 3, a
+	# heavy cargo presses on the glass under it.
+	run.hazard = PackedStringArray([Defs.DIR_DOWN, Defs.DIR_LEFT])
+	run.fork_options = PackedStringArray()
+	var at_wall := put("glass", 0, 5)
+	put("heavy", 3, 3)
+	var pressed := put("glass", 3, 4)
+	put("box", 3, 5)
+	var calm := put("box", 5, 5)
+	var cause := {}
+	for c: Dictionary in RunView.view(run)["cargo"]:
+		cause[c["id"]] = c["jolt_cause"]
+	eq(cause[at_wall.id], Defs.JOLT_WALL, "the warning tells a wall jolt (SPEC Section 12.3)")
+	eq(cause[pressed.id], Defs.JOLT_PRESS, "the warning tells a press (SPEC Section 12.3)")
+	eq(cause[calm.id], "", "a cargo with no warning has no cause (SPEC Section 12.3)")

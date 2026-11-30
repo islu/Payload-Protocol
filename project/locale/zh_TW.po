@@ -97,6 +97,10 @@ msgid "The next jump has no incident."
 msgstr "下次跳躍沒有事故。"
 
 #: project/rules/run.gd
+msgid "The next jump has that incident already."
+msgstr "下次跳躍已經有這種事故了。"
+
+#: project/rules/run.gd
 msgid "You have no scrap."
 msgstr "你沒有廢鐵。"
 
@@ -318,13 +322,13 @@ msgid ""
 "[b]The warp[/b]\n"
 "\n"
 "• Each shift step slides all cargo to a wall or a stopped cargo.\n"
-"• Force = weight × cells slid. Light {light}, standard {standard}, heavy {heavy}.\n"
+"• Force = weight × cells slid. Light {light}, standard {standard}, heavy {heavy}. Cargo with no Fragile, Volatile, or Fluid trait does not break from a hit.\n"
 "• Cargo at the front wall takes a jolt. Cargo that does not slide presses on the cargo in front of it. From leg 2, the last step is a fork."
 msgstr ""
 "[b]跳躍[/b]\n"
 "\n"
 "• 每一次位移，所有貨物會滑到撞上牆壁或停住的貨物為止。\n"
-"• 撞擊力 = 重量 × 滑動格數。輕 {light}、中 {standard}、重 {heavy}。\n"
+"• 撞擊力 = 重量 × 滑動格數。輕 {light}、中 {standard}、重 {heavy}。沒有易碎、爆裂物或流體特性的貨物不會撞壞。\n"
 "• 貼著前牆的貨物會受到震動。沒有滑動的貨物會擠壓前方的貨物。從第 2 期開始，最後一步是二選一位移。"
 
 #: project/scenes/main/how_to_play.gd
@@ -588,6 +592,10 @@ msgid "Clear for {price}"
 msgstr "清除費 {price} 點"
 
 #: project/scenes/station/cargo_tip.gd
+msgid "Salvage for +{pay}"
+msgstr "回收可得 {pay} 點"
+
+#: project/scenes/station/cargo_tip.gd
 msgid "No Cooler next to it: it spoils at the arrival."
 msgstr "旁邊沒有冷藏機：抵達時會腐爛。"
 
@@ -595,6 +603,18 @@ msgstr "旁邊沒有冷藏機：抵達時會腐爛。"
 #: project/scenes/station/contract_card.gd
 msgid "Mass {mass}"
 msgstr "載重 {mass}"
+
+#: project/scenes/station/cargo_tip.gd
+msgid "Wall jolt: force {force}"
+msgstr "撞牆震動：撞擊力 {force}"
+
+#: project/scenes/station/cargo_tip.gd
+msgid "Jolt risk: its wall jolt in step 1 makes it react."
+msgstr "震動風險：第 1 步撞牆的震動會讓它起反應。"
+
+#: project/scenes/station/cargo_tip.gd
+msgid "Jolt risk: the cargo behind it presses on it in step 1."
+msgstr "震動風險：第 1 步後方的貨物會擠壓它。"
 
 #: project/scenes/station/contract_card.gd
 msgid "Accept"
@@ -737,6 +757,10 @@ msgid "Reroll ({price} cr)"
 msgstr "換一批商品（{price} 點）"
 
 #: project/scenes/station/shop_panel.gd
+msgid "A reroll can offer"
+msgstr "換一批可能出現"
+
+#: project/scenes/station/shop_panel.gd
 msgid "Services"
 msgstr "服務"
 
@@ -795,6 +819,10 @@ msgstr "賣出{name}：+{price} 點"
 #: project/scenes/station/station_screen.gd
 msgid "Clear the scrap: -{price} cr"
 msgstr "清除廢料：-{price} 點"
+
+#: project/scenes/station/station_screen.gd
+msgid "Salvage the scrap: +{pay} cr"
+msgstr "回收廢鐵：+{pay} 點"
 
 #: project/scenes/station/station_screen.gd
 msgid "Freight cannot be sold"
@@ -857,6 +885,14 @@ msgid "Stasis Bay: kit and scrap"
 msgstr "靜滯艙：裝備、廢鐵"
 
 #: project/scenes/station/station_screen.gd
+msgid "Payments"
+msgstr "還款"
+
+#: project/scenes/station/station_screen.gd
+msgid "Leg {leg}: {payment} cr"
+msgstr "第 {leg} 期：{payment} 點"
+
+#: project/scenes/station/station_screen.gd
 msgid "Stasis Bay"
 msgstr "靜滯艙"
 
@@ -884,6 +920,10 @@ msgstr "燃料費 {fee}"
 msgid "Too heavy: {max} at most"
 msgstr "超重：最多 {max}"
 
+#: project/scenes/station/top_bar.gd
+msgid "+{dock} on the dock"
+msgstr "碼頭上 +{dock}"
+
 #: project/scenes/station/warp_checklist.gd
 msgid "Fuel fee: {fee} cr"
 msgstr "燃料費：{fee} 點"
@@ -895,6 +935,14 @@ msgstr "沒有燃料費"
 #: project/scenes/station/warp_checklist.gd
 msgid "Dock: {count} cargo left"
 msgstr "碼頭還有 {count} 件貨物"
+
+#: project/scenes/station/warp_checklist.gd
+msgid "Dock: {count} cargo left, kit sold for {credits} cr"
+msgstr "碼頭還有 {count} 件貨物，裝備會以 {credits} 點賣出"
+
+#: project/scenes/station/warp_checklist.gd
+msgid "{breach} breached: -{fee} cr"
+msgstr "{breach} 件違約：-{fee} 點"
 
 #: project/scenes/station/warp_checklist.gd
 msgid "Dock empty"
@@ -931,6 +979,22 @@ msgstr "獎金 +{bonus}"
 #: project/scenes/warp/report_panel.gd
 msgid "Bonus missed"
 msgstr "沒拿到獎金"
+
+#: project/scenes/warp/report_panel.gd
+msgid "Bonus missed: a piece is not delivered"
+msgstr "沒拿到獎金：有一件沒送達"
+
+#: project/scenes/warp/report_panel.gd
+msgid "Bonus missed: a piece is out of the zone"
+msgstr "沒拿到獎金：有一件不在指定區域內"
+
+#: project/scenes/warp/report_panel.gd
+msgid "Bonus missed: a piece is next to the trait"
+msgstr "沒拿到獎金：有一件貼著指定特性的貨物"
+
+#: project/scenes/warp/report_panel.gd
+msgid "Insurance +{insurance}: half the pay of each scrap, spoiled, or lost piece, rounded down"
+msgstr "保險 +{insurance}：每件變成廢鐵、腐爛或炸毀的貨物賠一半報酬，無條件捨去"
 
 #: project/scenes/warp/report_panel.gd
 msgid "Breach -{breach}"
@@ -988,6 +1052,10 @@ msgstr "碼頭裝備賣出"
 #: project/scenes/warp/report_panel.gd
 msgid "Scrap cleared from the dock"
 msgstr "清除碼頭廢鐵"
+
+#: project/scenes/warp/report_panel.gd
+msgid "Scrap salvaged from the dock"
+msgstr "回收碼頭廢鐵"
 
 #: project/scenes/warp/report_panel.gd
 msgid "Fuel fee"
@@ -1112,6 +1180,10 @@ msgstr "小幫手機器人"
 #: project/data/cargo/hull_debris.json
 msgid "Hull Debris"
 msgstr "船體碎片"
+
+#: project/data/cargo/hull_wreckage.json
+msgid "Hull Wreckage"
+msgstr "船體殘骸"
 
 #: project/data/cargo/hydroponic_garden.json
 msgid "Hydroponic Garden"
@@ -2241,6 +2313,14 @@ msgstr "陣列供電"
 msgid "A Battery powers each Shield within {range} cells."
 msgstr "電池可以供電給 {range} 格內的每個護盾。"
 
+#: project/data/mods/blast_doors.json
+msgid "Blast Doors"
+msgstr "防爆隔板"
+
+#: project/data/mods/blast_doors.json
+msgid "An explosion breaks no cargo at its diagonals."
+msgstr "爆炸不會炸壞斜角的貨物。"
+
 #: project/data/mods/cryo_line.json
 msgid "Cryo Line"
 msgstr "冷凍管線"
@@ -2254,8 +2334,8 @@ msgid "Gravity Damper"
 msgstr "重力阻尼器"
 
 #: project/data/mods/gravity_damper.json
-msgid "Heavy cargo hits with the force of standard cargo. Its mass does not change."
-msgstr "重貨的撞擊力和中貨一樣。載重不變。"
+msgid "Heavy cargo hits, jolts, and presses with the force of standard cargo. Its mass does not change."
+msgstr "重貨的撞擊、撞牆震動和擠壓都和中貨一樣。載重不變。"
 
 #: project/data/mods/insurance.json
 msgid "Each scrap, spoiled, or lost piece of a contract pays {percent}% of its pay."
@@ -2269,6 +2349,22 @@ msgstr "軟墊牆"
 msgid "Each wall jolt has a force {less} less."
 msgstr "每次撞牆震動的撞擊力 -{less}。"
 
+#: project/data/mods/salvage_arm.json
+msgid "Salvage Arm"
+msgstr "回收臂"
+
+#: project/data/mods/salvage_arm.json
+msgid "A clear of scrap pays {pay} cr for each cell."
+msgstr "清除廢鐵時，每格付你 {pay} 點。"
+
+#: project/data/mods/sealed_wiring.json
+msgid "Sealed Wiring"
+msgstr "密封線路"
+
+#: project/data/mods/sealed_wiring.json
+msgid "A leak does not short Electronic cargo."
+msgstr "洩漏不會讓電子貨物短路。"
+
 #: project/data/mods/shock_floor.json
 msgid "Shock Floor"
 msgstr "減震底板"
@@ -2276,6 +2372,14 @@ msgstr "減震底板"
 #: project/data/mods/shock_floor.json
 msgid "Cargo with a cell in the bottom row takes each hit with a force {less} less."
 msgstr "有格子在最底列的貨物，每次承受的撞擊力 -{less}。"
+
+#: project/data/mods/trade_license.json
+msgid "Trade License"
+msgstr "貿易許可證"
+
+#: project/data/mods/trade_license.json
+msgid "Each kit of the shop costs {less} cr less."
+msgstr "商店的每件裝備便宜 {less} 點。"
 
 #: project/data/speakers/alien.json
 msgid "Visitor"

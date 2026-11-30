@@ -8,8 +8,12 @@ const TIP_WEIGHT_TEXT := "{kind} · {weight} (weight {value})"
 const TIP_PAY_TEXT := "Pays {pay} at the arrival"
 const TIP_SELL_TEXT := "Sells for {price}"
 const TIP_CLEAR_TEXT := "Clear for {price}"
+const TIP_SALVAGE_TEXT := "Salvage for +{pay}"
 const NO_COOLER_TEXT := "No Cooler next to it: it spoils at the arrival."
 const TIP_MASS_TEXT := "Mass {mass}"
+const JOLT_FORCE_TEXT := "Wall jolt: force {force}"
+const JOLT_WALL_TEXT := "Jolt risk: its wall jolt in step 1 makes it react."
+const JOLT_PRESS_TEXT := "Jolt risk: the cargo behind it presses on it in step 1."
 
 var _label: RichTextLabel
 
@@ -61,14 +65,23 @@ func show_cargo(c: Dictionary, view: Dictionary) -> void:
 		if line != "":
 			lines.append(line)
 	lines.append(tr(TIP_MASS_TEXT).format({"mass": c["mass"]}))
+	# The force of its wall jolt, with Cushion and the mods (SPEC Section 8.4).
+	if c.get("in_hold", false):
+		lines.append(tr(JOLT_FORCE_TEXT).format({"force": c["jolt_force"]}))
 	if c.get("pay", 0) > 0:
 		lines.append(tr(TIP_PAY_TEXT).format({"pay": c["pay"]}))
 	if c.get("sell_price", 0) > 0:
 		lines.append(tr(TIP_SELL_TEXT).format({"price": c["sell_price"]}))
 	if c.get("clear_price", 0) > 0:
 		lines.append(tr(TIP_CLEAR_TEXT).format({"price": c["clear_price"]}))
+	elif c.get("clear_price", 0) < 0:
+		lines.append(tr(TIP_SALVAGE_TEXT).format({"pay": -c["clear_price"]}))
 	if c.get("no_cooler", false):
 		lines.append("[color=#%s]%s[/color]" % [Palette.WARN.to_html(false), tr(NO_COOLER_TEXT)])
+	if c.get("jolt_cause", "") != "":
+		# The cause of the warning: the wall jolt or a press (SPEC Section 12.3).
+		var jolt := JOLT_WALL_TEXT if c["jolt_cause"] == Defs.JOLT_WALL else JOLT_PRESS_TEXT
+		lines.append("[color=#%s]%s[/color]" % [Palette.WARN.to_html(false), tr(jolt)])
 	if c.get("no_power", false):
 		# Why it has no power: no Battery, or the Magnetic Storm (SPEC Section 12.3).
 		var why: String = c["no_power_why"]

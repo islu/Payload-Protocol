@@ -454,6 +454,8 @@ func _play_hits(step: Dictionary, d: String) -> void:
 		# In a press, the cargo in front takes the force (SPEC Section 10.5).
 		var target: Dictionary = _cargo.get(h["other"], c) if h.get("press", false) else c
 		_fx.number(_hold.cargo_center(target), h["force"])
+		if h.get("floor", 0) > 0:
+			_fx.floor_less(_hold.cargo_center(target), h["floor"])
 		strongest = maxi(strongest, h["force"])
 	if step["hits"].is_empty():
 		return

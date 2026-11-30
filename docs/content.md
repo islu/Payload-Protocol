@@ -13,7 +13,7 @@ This file has the design rules of the game content. The data files in `project/d
 | Pilot lines, by event | `lines/` |
 | Station events and their choices | `events/` |
 | The speakers of the events: the name of each character (SPEC Section 20.8) | `speakers/` |
-| The name, the rule text, and the `values` of each mod (`less`, `range`, `percent`). The rule is in the code. The text shows the values with `{less}`, `{range}`, and `{percent}` (SPEC Section 27.2). | `mods/` |
+| The name, the rule text, and the `values` of each mod (`less`, `range`, `percent`, `pay`). The rule is in the code. The text shows the values with `{less}`, `{range}`, `{percent}`, and `{pay}` (SPEC Section 27.2). | `mods/` |
 | The name and the rule text of each route environment. The rule is in the code (SPEC Section 28.2). | `environments/` |
 
 - Use one file for each definition. The `id` is snake_case and is the same as the file name.
@@ -33,7 +33,7 @@ This file has the design rules of the game content. The data files in `project/d
 
 ## First Content (Version 1)
 
-The first content has 43 freight in contracts, 6 kit, and the Hull Debris (SPEC Section 29.2). The freight has themes: supplies, tech, food, medical, contraband, weapons, robots, and Earth relics. The data files set the shapes and the values.
+The first content has 43 freight in contracts, 6 kit, the Hull Debris (SPEC Section 29.2), and the Hull Wreckage (the scrap of the events, SPEC Section 26.2). The freight has themes: supplies, tech, food, medical, contraband, weapons, robots, and Earth relics. The data files set the shapes and the values.
 
 ### Freight
 
@@ -122,5 +122,5 @@ The first content has 43 freight in contracts, 6 kit, and the Hull Debris (SPEC 
 ## Pilot Lines
 
 - MAGELLAN is calm, dry, and a little rude. It never blames itself.
-- Each event has 4 lines at least.
+- Each event has 4 lines at least. A line with `"needs_scrap": true` shows only when the run had scrap (SPEC Section 22).
 - Write each line in English first. Then add the zh-TW translation.

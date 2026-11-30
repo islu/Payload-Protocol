@@ -4,7 +4,7 @@ class_name Shift
 ##
 ## A step returns its event log for the UI:
 ## {direction, powered: [id], slides: [{cargo, from, to, distance}],
-##  hits: [{cargo, other, wall, jolt, meteor, press, force, contact}], reactions: [...],
+##  hits: [{cargo, other, wall, jolt, meteor, press, force, contact, floor}], reactions: [...],
 ##  after: [{cargo, x, y, kind}]}.
 ## A cell in the log is {x, y}. "other" is 0 for a wall. In a press, "cargo" presses
 ## and "other" takes the force.
@@ -133,7 +133,9 @@ static func _hits(run: Run, direction: String, dist: Dictionary, out: Dictionary
 		# A Thruster that stops by itself has no wall and no cargo in front: no hit.
 		if not wall.is_empty():
 			var f := hit_force(run, c, force)
-			out["hits"].append(_hit(c, 0, f, wall))
+			out["hits"].append(
+				_hit(c, 0, f, wall).merged({"floor": _floor_less(run, c, force)}, true)
+			)
 			_take(forces, c.id, f)
 		var ids := others.keys()
 		ids.sort()
@@ -143,7 +145,8 @@ static func _hits(run: Run, direction: String, dist: Dictionary, out: Dictionary
 			if d >= slide_limit(run, c) and dist.get(id, 0) >= slide_limit(run, o):
 				continue
 			var f := hit_force(run, c, force, o)
-			out["hits"].append(_hit(c, id, f, others[id]))
+			var h := _hit(c, id, f, others[id])
+			out["hits"].append(h.merged({"floor": _floor_less(run, c, force, o)}, true))
 			_take(forces, c.id, f)
 			_take(forces, id, hit_force(run, o, force, c))
 	return forces
@@ -153,12 +156,24 @@ static func _hits(run: Run, direction: String, dist: Dictionary, out: Dictionary
 ## 11.3, and 27.2): 0 when it or the other cargo of the hit is Cushion, then less with
 ## Shock Floor. other is null for a wall, a jolt, or a meteor.
 static func hit_force(run: Run, c: Cargo, raw: int, other: Cargo = null) -> int:
+	return _taken(run, c, _cushioned(c, raw, other))
+
+
+## Returns the raw force of a hit, or 0 when the cargo or the other cargo is Cushion.
+static func _cushioned(c: Cargo, raw: int, other: Cargo) -> int:
 	var cushion := c.has(Defs.TRAIT_CUSHION) or (other != null and other.has(Defs.TRAIT_CUSHION))
-	return _taken(run, c, 0 if cushion else raw)
+	return 0 if cushion else raw
+
+
+## Returns how much the Shock Floor makes the force of a hit less for the cargo that
+## takes it: the warp shows it next to the force (SPEC Section 21.2).
+static func _floor_less(run: Run, c: Cargo, raw: int, other: Cargo = null) -> int:
+	var before := _cushioned(c, raw, other)
+	return before - _taken(run, c, before)
 
 
 ## Returns a hit of the log. other is the ID of the other cargo, or 0 for a wall, a
-## jolt, or a meteor.
+## jolt, or a meteor. floor is the force that the Shock Floor took (_floor_less()).
 static func _hit(
 	c: Cargo, other: int, force: int, contact: Array, jolt := false, meteor := false, press := false
 ) -> Dictionary:
@@ -171,6 +186,7 @@ static func _hit(
 		"press": press,
 		"force": force,
 		"contact": contact,
+		"floor": 0,
 	}
 
 
@@ -202,14 +218,16 @@ static func _press(
 	ids.sort()
 	for id: int in ids:
 		var f := hit_force(run, run.cargo[id], force_weight(run, c), c)
-		out["hits"].append(_hit(c, id, f, fronts[id], false, false, true))
+		var h := _hit(c, id, f, fronts[id], false, false, true)
+		var less := _floor_less(run, run.cargo[id], force_weight(run, c), c)
+		out["hits"].append(h.merged({"floor": less}, true))
 		_take(forces, id, f)
 
 
 ## Returns the force that each cargo would take from its wall jolt and its presses in
 ## the first shift step, by ID (SPEC Section 12.3). It tries the slide, then puts each
-## cargo back.
-static func first_step_forces(run: Run) -> Dictionary:
+## cargo back. causes gets the cause of each force by ID: Defs.JOLT_WALL or Defs.JOLT_PRESS.
+static func first_step_forces(run: Run, causes := {}) -> Dictionary:
 	var forces := {}
 	if run.hazard.is_empty():
 		return forces
@@ -226,6 +244,10 @@ static func first_step_forces(run: Run) -> Dictionary:
 			_still(run, c, delta, occ, out, forces)
 	for c in run.hold_cargo():
 		c.pos = from[c.id]
+	for h: Dictionary in out["hits"]:
+		var id: int = h["cargo"] if h["jolt"] else h["other"]
+		if not causes.has(id) and h["force"] == forces.get(id, -1):
+			causes[id] = Defs.JOLT_WALL if h["jolt"] else Defs.JOLT_PRESS
 	return forces
 
 
@@ -240,7 +262,8 @@ static func _jolt(run: Run, c: Cargo, delta: Vector2i, out: Dictionary, forces: 
 	if contact.is_empty():
 		return
 	var f := jolt_force(run, c)
-	out["hits"].append(_hit(c, 0, f, contact, true))
+	var h := _hit(c, 0, f, contact, true)
+	out["hits"].append(h.merged({"floor": _floor_less(run, c, force_weight(run, c))}, true))
 	_take(forces, c.id, f)
 
 
@@ -353,7 +376,9 @@ static func incident(run: Run, inc: Dictionary) -> Dictionary:
 			if top != null:
 				var f := hit_force(run, top, run.cat.meteor_force)
 				var contact := [_cell(Vector2i(inc["x"], top_y))]
-				out["hits"].append(_hit(top, 0, f, contact, false, true))
+				var h := _hit(top, 0, f, contact, false, true)
+				var less := _floor_less(run, top, run.cat.meteor_force)
+				out["hits"].append(h.merged({"floor": less}, true))
 				_react(run, {top.id: f}, powered, out)
 		Defs.INCIDENT_ION_PULSE:
 			for c in run.hold_cargo():
@@ -431,8 +456,10 @@ static func _apply(
 			_scrap(run, c)
 		Defs.REACT_LEAK:
 			_scrap(run, c)
+			# With Sealed Wiring, a leak shorts no Electronic cargo (SPEC Section 27.2).
+			var shorts := not run.has_mod(Defs.MOD_SEALED_WIRING)
 			for o in run.hold_cargo():
-				if o.has(Defs.TRAIT_ELECTRONIC) and Cargo.next_to(c, o):
+				if shorts and o.has(Defs.TRAIT_ELECTRONIC) and Cargo.next_to(c, o):
 					next.append([Defs.REACT_SHORT, o.id, index])
 		Defs.REACT_CLEAR:
 			run.remove_cargo(id)
@@ -483,13 +510,17 @@ static func _scrap(run: Run, c: Cargo) -> void:
 
 ## Returns the blast area of a cargo as a set of cells: each cell in the hold at
 ## a distance of 1 from a cell of the cargo, diagonal cells too, and not a cell
-## of the cargo (SPEC Section 11.2).
+## of the cargo (SPEC Section 11.2). With Blast Doors, it has no diagonal cells
+## (SPEC Section 27.2).
 static func blast_area(run: Run, c: Cargo) -> Dictionary:
 	var own := c.cells()
+	var doors := run.has_mod(Defs.MOD_BLAST_DOORS)
 	var area := {}
 	for cell in own:
 		for dy in range(-1, 2):
 			for dx in range(-1, 2):
+				if doors and dx != 0 and dy != 0:
+					continue
 				var n := cell + Vector2i(dx, dy)
 				if not n in own and run.inside(n):
 					area[n] = true

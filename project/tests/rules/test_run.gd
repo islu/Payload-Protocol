@@ -316,3 +316,22 @@ func test_lines_do_not_repeat() -> void:
 			"the pilot does not say the same line two times in a row (SPEC Section 22)"
 		)
 		last = run.line
+
+
+func test_line_that_needs_scrap() -> void:
+	run.cat.lines[Defs.LINE_WIN] = PackedStringArray(["clean", "mostly"])
+	run.cat.scrap_lines[Defs.LINE_WIN] = PackedInt32Array([1])
+	run.stats["scrapped"] = 0
+	for i in 20:
+		run.say(Defs.LINE_WIN)
+		eq(
+			run.line,
+			"clean",
+			"a line that needs scrap does not show with no scrap (SPEC Section 22)"
+		)
+	run.stats["scrapped"] = 1
+	var seen := {}
+	for i in 20:
+		run.say(Defs.LINE_WIN)
+		seen[run.line] = true
+	check(seen.has("mostly"), "with scrap, the line can show (SPEC Section 22)")

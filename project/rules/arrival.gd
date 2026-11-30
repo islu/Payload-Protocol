@@ -3,10 +3,10 @@ class_name Arrival
 ##
 ## The report for the UI: {spoiled: [id], sold, total, contracts: [{client_name,
 ## pieces: [{id, def_id, name, state, shape, weight_value}], groups: [{def_id, name,
-## state, count, ids, shape, weight_value}],
-## pay, bonus, has_bonus, bonus_met, breach, insurance}], ledger: {deliveries, bonuses,
-## insurance, breaches, sold, scrap_cleared, fuel_fee, net}, credits_before,
-## credits_after} (SPEC Section 20.4).
+## state, count, ids, shape, weight_value}], pay, bonus, has_bonus, bonus_met,
+## bonus_miss, breach, insurance}], ledger: {deliveries, bonuses, insurance, breaches,
+## sold, scrap_cleared, salvage, fuel_fee, net}, credits_before, credits_after}
+## (SPEC Section 20.4).
 
 
 ## Does the arrival: spoil, delivery, bonus, breach, and the report (SPEC Section 16).
@@ -38,6 +38,7 @@ static func arrive(run: Run) -> void:
 			"bonus": 0,
 			"has_bonus": k.template.has_bonus(),
 			"bonus_met": false,
+			"bonus_miss": "",
 			"breach": 0,
 			"insurance": 0,
 			"penalty": 0,
@@ -80,9 +81,11 @@ static func arrive(run: Run) -> void:
 		# A VIP contract pays its penalty when a piece is not delivered (SPEC Section 30.1).
 		if delivered.size() != k.cargo.size():
 			res["penalty"] = k.template.penalty
-		if bonus_met(run, k, delivered):
-			res["bonus_met"] = true
-			res["bonus"] = k.template.bonus["pay"]
+		if k.template.has_bonus():
+			res["bonus_miss"] = bonus_miss(run, k, delivered)
+			res["bonus_met"] = res["bonus_miss"] == ""
+			if res["bonus_met"]:
+				res["bonus"] = k.template.bonus["pay"]
 		for c in delivered:
 			leaving.append(c.id)
 		run.stats["delivered"] += delivered.size()
@@ -147,31 +150,27 @@ static func cools(run: Run, cooler: Cargo, c: Cargo) -> bool:
 	return Cargo.next_to(cooler, c)
 
 
-## Reports whether the bonus condition of a contract is true at the arrival.
-## delivered has the pieces that are delivered (SPEC Section 15.3).
-static func bonus_met(run: Run, k: Contract, delivered: Array[Cargo]) -> bool:
+## Returns why the bonus of a contract with a bonus does not pay at the arrival: a
+## Defs.MISS_* constant, or "" when it pays. delivered has the pieces that are
+## delivered (SPEC Sections 15.3 and 20.4).
+static func bonus_miss(run: Run, k: Contract, delivered: Array[Cargo]) -> String:
 	var b := k.template.bonus
 	# Each piece must be delivered: one piece that is scrap, spoiled, lost, or
 	# breached cancels the bonus.
-	if b.is_empty() or delivered.size() != k.cargo.size() or not k.breached.is_empty():
-		return false
+	if delivered.size() != k.cargo.size() or not k.breached.is_empty():
+		return Defs.MISS_NOT_DELIVERED
 	match b["type"]:
-		Defs.BONUS_ALL_INTACT:
-			# The check above: each piece is delivered.
-			return true
 		Defs.BONUS_ZONE:
 			for d in delivered:
 				for cell in d.cells():
 					if not k.template.in_zone(cell, run.columns, run.rows):
-						return false
-			return true
+						return Defs.MISS_ZONE
 		Defs.BONUS_NOT_NEXT_TO:
 			for d in delivered:
 				for o in run.ship_cargo():
 					if o.has(b["trait"]) and Cargo.next_to(d, o):
-						return false
-			return true
-	return false
+						return Defs.MISS_NEXT_TO
+	return ""
 
 
 ## Selects the line event of an arrival (SPEC Section 22).
@@ -250,6 +249,7 @@ static func _ledger(run: Run, report: Dictionary) -> void:
 		ledger["penalties"] += res["penalty"]
 	ledger["sold"] = report["sold"]
 	ledger["scrap_cleared"] = run.last_warp.get("scrap_cleared", 0)
+	ledger["salvage"] = run.last_warp.get("salvage", 0)
 	ledger["fuel_fee"] = run.last_warp.get("fuel_fee", 0)
 	report["credits_before"] = run.last_warp.get("credits", run.credits)
 	report["credits_after"] = run.credits

@@ -5,6 +5,7 @@ extends VBoxContainer
 const BUY_TEXT := "Buy · {price} cr"
 const SOLD_TEXT := "Sold"
 const REROLL_TEXT := "Reroll ({price} cr)"
+const KIT_POOL_TEXT := "A reroll can offer"
 const SERVICES_TEXT := "Services"
 const PRICE_TEXT := "{price} cr"
 const CLAMP_SERVICE_TEXT := "Clamps {now}/{max} → {after}/{max}"
@@ -43,11 +44,20 @@ func refresh() -> void:
 	# The tutorial has fixed kit offers: no Reroll (SPEC Section 23.4).
 	if not screen.view_data.get("tutorial", {}).is_empty():
 		return
-	_price_button(
+	var reroll := _price_button(
 		self,
 		tr(REROLL_TEXT).format({"price": s["reroll_price"]}),
 		s["reroll_afford"],
 		func() -> void: screen.act(GameState.reroll(), "coin")
+	)
+	# The tooltip shows the kit pool of the leg (SPEC Section 17.1).
+	var pool := PackedStringArray()
+	for n: String in s["kit_pool"]:
+		pool.append(tr(n))
+	screen.tip_on(
+		reroll,
+		func() -> void:
+			screen.show_text_tip(tr(KIT_POOL_TEXT), PackedStringArray([", ".join(pool)]))
 	)
 
 

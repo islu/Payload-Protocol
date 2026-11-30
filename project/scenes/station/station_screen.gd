@@ -16,6 +16,8 @@ const CLAMPS_TEXT := "Clamps"
 const SELL_IDLE_TEXT := "Sell kit or clear scrap: drop it here"
 const SELL_KIT_TEXT := "Sell {name}: +{price} cr"
 const CLEAR_SCRAP_TEXT := "Clear the scrap: -{price} cr"
+## With Salvage Arm, a clear pays (SPEC Section 27.2).
+const SALVAGE_SCRAP_TEXT := "Salvage the scrap: +{pay} cr"
 const NO_SELL_TEXT := "Freight cannot be sold"
 const WARP_TEXT := "LAUNCH"
 # gdlint:ignore = max-line-length
@@ -42,6 +44,8 @@ const SELL_HEIGHT := 48.0
 const DOCK_CELL := 48.0
 ## The title and the tooltip of the stasis bay (SPEC Section 31.2).
 const BAY_TITLE_TEXT := "Stasis Bay: kit and scrap"
+const PAYMENTS_TEXT := "Payments"
+const PAYMENT_ROW_TEXT := "Leg {leg}: {payment} cr"
 const BAY_NAME_TEXT := "Stasis Bay"
 const BAY_RULE_TEXT := (
 	"Cargo in the stasis bay does not slide, takes no hits and no incidents, and has no mass."
@@ -164,6 +168,9 @@ func _build() -> void:
 	_top_bar = TopBar.new()
 	top.add_child(_top_bar)
 	_credits_label = _top_bar.credits_label
+	var money := _top_bar.groups[1]
+	money.mouse_filter = Control.MOUSE_FILTER_STOP
+	tip_on(money, _show_payments_tip, true)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -659,8 +666,13 @@ func show_sell(c: Dictionary) -> void:
 					{"name": tr(c["name"]), "price": c.get("sell_price", 0)}
 				)
 			Defs.ACT_CLEAR_SCRAP:
-				color = Palette.BAD
-				_sell_label.text = tr(CLEAR_SCRAP_TEXT).format({"price": c.get("clear_price", 0)})
+				var price: int = c.get("clear_price", 0)
+				color = Palette.BAD if price > 0 else Palette.GOOD
+				_sell_label.text = (
+					tr(CLEAR_SCRAP_TEXT).format({"price": price})
+					if price > 0
+					else tr(SALVAGE_SCRAP_TEXT).format({"pay": -price})
+				)
 			_:
 				_sell_label.text = tr(NO_SELL_TEXT)
 		if _sell_mode != "":
@@ -857,6 +869,18 @@ func tip_on(control: Control, show: Callable, read_only := false) -> void:
 	control.focus_exited.connect(hide_tip)
 	if read_only:
 		control.mouse_default_cursor_shape = Control.CURSOR_HELP
+
+
+## Shows the payment of each leg, and marks the payment of this leg (SPEC Section 20.2).
+func _show_payments_tip() -> void:
+	var lines := PackedStringArray()
+	var payments: Array = run_data.get("payments", [])
+	for i in payments.size():
+		var row := tr(PAYMENT_ROW_TEXT).format({"leg": i + 1, "payment": payments[i]})
+		if i + 1 == run_data["leg"]:
+			row = "[color=#%s][b]%s[/b][/color]" % [Palette.WARN.to_html(false), row]
+		lines.append(row)
+	show_text_tip(tr(PAYMENTS_TEXT), lines)
 
 
 func _show_env_tip() -> void:

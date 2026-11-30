@@ -6,7 +6,7 @@
 	"choices": [
 		{
 			"text": "Buy the chart.",
-			"cost": 10,
+			"cost": 6,
 			"effects": [
 				{
 					"type": "remove_step"

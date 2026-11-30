@@ -102,6 +102,15 @@ const INCIDENT_ION_PULSE := "ion_pulse"
 const INCIDENT_HULL_BREACH := "hull_breach"
 const INCIDENTS: PackedStringArray = [INCIDENT_METEOR, INCIDENT_ION_PULSE, INCIDENT_HULL_BREACH]
 
+## The cause of a wall jolt warning (SPEC Section 12.3).
+const JOLT_WALL := "wall"
+const JOLT_PRESS := "press"
+
+## The cause of a missed bonus (SPEC Section 20.4).
+const MISS_NOT_DELIVERED := "not_delivered"
+const MISS_ZONE := "zone"
+const MISS_NEXT_TO := "next_to"
+
 # Mods (SPEC Section 27.2)
 const MOD_SHOCK_FLOOR := "shock_floor"
 const MOD_CRYO_LINE := "cryo_line"
@@ -109,6 +118,10 @@ const MOD_PADDED_WALLS := "padded_walls"
 const MOD_GRAVITY_DAMPER := "gravity_damper"
 const MOD_ARRAY_POWER := "array_power"
 const MOD_INSURANCE := "insurance"
+const MOD_BLAST_DOORS := "blast_doors"
+const MOD_SEALED_WIRING := "sealed_wiring"
+const MOD_SALVAGE_ARM := "salvage_arm"
+const MOD_TRADE_LICENSE := "trade_license"
 const MODS: PackedStringArray = [
 	MOD_SHOCK_FLOOR,
 	MOD_CRYO_LINE,
@@ -116,6 +129,10 @@ const MODS: PackedStringArray = [
 	MOD_GRAVITY_DAMPER,
 	MOD_ARRAY_POWER,
 	MOD_INSURANCE,
+	MOD_BLAST_DOORS,
+	MOD_SEALED_WIRING,
+	MOD_SALVAGE_ARM,
+	MOD_TRADE_LICENSE,
 ]
 
 # Reactions (SPEC Section 11)

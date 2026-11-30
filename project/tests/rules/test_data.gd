@@ -5,9 +5,25 @@ extends TestCase
 func test_the_real_data_loads() -> void:
 	var cat := DataFiles.catalog()
 	eq(cat.errors, PackedStringArray(), "the data check finds no errors (content.md)")
-	eq(cat.cargo.size(), 50, "the first content has 43 freight, 6 kit, and the debris (content.md)")
+	eq(
+		cat.cargo.size(),
+		51,
+		"the first content has 43 freight, 6 kit, the debris, and the wreckage (content.md)"
+	)
 	eq(cat.events.size(), 24, "the content has 24 events (SPEC Section 26)")
 	eq(cat.speakers.size(), 18, "the events have 18 speakers (SPEC Section 20.8)")
+	for e in cat.events:
+		for choice: Dictionary in e.choices:
+			for f: Dictionary in choice["effects"]:
+				if f["type"] == Defs.EFFECT_SCRAP:
+					eq(
+						f["cargo"],
+						"hull_wreckage",
+						(
+							"event %s: the scrap of an event is Hull Wreckage (SPEC Section 26.2)"
+							% e.id
+						)
+					)
 	eq(
 		cat.cargo[cat.debris].name,
 		"Hull Debris",
@@ -40,9 +56,16 @@ func test_contract_rules() -> void:
 				s != 1 or not traits.has(Defs.TRAIT_PERISHABLE),
 				"contract %s: Perishable freight is only in legs 2 and 3 (content.md)" % t.id
 			)
+	# The debris of a Hull Breach and the scrap of the events are in no contract (SPEC
+	# Sections 26.2 and 29.2).
+	var no_contract := {cat.debris: true}
+	for e in cat.events:
+		for choice: Dictionary in e.choices:
+			for f: Dictionary in choice["effects"]:
+				if f["type"] == Defs.EFFECT_SCRAP:
+					no_contract[f["cargo"]] = true
 	for id: String in cat.cargo:
-		# The debris of a Hull Breach is in no contract (SPEC Section 29.2).
-		if cat.cargo[id].kind == Defs.KIND_FREIGHT and id != cat.debris:
+		if cat.cargo[id].kind == Defs.KIND_FREIGHT and not no_contract.has(id):
 			check(in_contract.has(id), "freight %s is in one contract at least (content.md)" % id)
 
 

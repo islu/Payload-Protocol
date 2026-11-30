@@ -239,6 +239,8 @@ func _title() -> Control:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(Starfield.new())
+	# A cargo ship flies behind the menu (SPEC Section 20.1).
+	root.add_child(TitleShip.new())
 	# The title, the tagline, and the buttons are in the center (SPEC Section 20.1).
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -274,13 +276,12 @@ func _title() -> Control:
 		_title_button(box, QUIT_TEXT, func() -> void: get_tree().quit())
 	var version := Label.new()
 	version.name = "Version"
-	version.text = "v" + str(ProjectSettings.get_setting("application/config/version", "1.0.0"))
+	version.text = "v" + str(ProjectSettings.get_setting("application/config/version", "1.1.0"))
 	version.add_theme_font_size_override("font_size", TextSize.SMALL)
-	version.add_theme_color_override("font_color", Palette.TEXT_DIM)
-	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	version.add_theme_color_override("font_color", Palette.TEXT)
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	version.position -= Vector2(24, 16)
+	version.position += Vector2(24, -16)
 	root.add_child(version)
 	new_run.grab_focus.call_deferred()
 	return root

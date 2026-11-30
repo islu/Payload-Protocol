@@ -109,6 +109,7 @@ A cargo can have more than one trait.
 
 - When the mouse is on a cargo, a tooltip shows its name, its kind, its weight, its mass (Section 25), its traits with their rules, and the pay of its contract. A kit shows its sell price, and a scrap shows its clear price.
 - The tooltip shows each break limit as a number, for example "Fragile: breaks at force 2".
+- The tooltip of a cargo in the hold shows the force of its wall jolt: its weight value, with Cushion and the mods (Sections 10.4 and 27.2).
 
 ## 25. Mass
 
