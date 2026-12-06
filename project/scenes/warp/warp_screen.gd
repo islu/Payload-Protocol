@@ -644,7 +644,7 @@ func _place_report() -> void:
 	var width := right - left + REPORT_GAP + _report.size.x
 	var dx := (screen.x - width) / 2.0 - left
 	# Below the gear button of the main scene (SPEC Section 20.7).
-	var top := maxf(GearButton.SIZE + 40.0, (screen.y - _report.size.y) / 2.0)
+	var top := maxf(ReportPanel.SCREEN_TOP, (screen.y - _report.size.y) / 2.0)
 	_report.position = Vector2(right + dx + REPORT_GAP, top)
 	if absf(dx) > 0.5:
 		create_tween().tween_property(_hold, "position:x", _hold.position.x + dx, 0.4)

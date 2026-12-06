@@ -17,6 +17,7 @@ Load the skill for the work before you start. The skills have the detailed rules
 | The rules layer and its tests (`project/rules`, `project/tests`) | `game-rules` |
 | Scenes, UI, and presentation (`project/scenes`) | `godot-ui` |
 | Agents that play runs with the text player and report | `playtest` |
+| A new version: the version, the release note, and the itch.io devlog | `release` |
 
 - Use `change` for each change to the game, even if the user does not name it. Do not use it for a change with no behavior (docs, comments, format).
 - Put each finding that you do not fix now in [docs/BACKLOG.md](docs/BACKLOG.md), not only in a report.

@@ -43,6 +43,47 @@ static func report(ui: Node, warp: WarpScreen) -> void:
 		),
 		"the report shows the credits against the payment of the leg (SPEC Section 20.4)"
 	)
+	await long_report(ui, warp)
+
+
+## A report with many cards stays on the screen: the cards scroll, and Continue
+## shows (SPEC Section 20.4).
+static func long_report(ui: Node, warp: WarpScreen) -> void:
+	var panel := warp._report
+	var run: Dictionary = GameState.view()["run"]
+	var long := run.duplicate(true)
+	var contracts: Array = long["arrival"]["contracts"]
+	if contracts.is_empty():
+		return
+	var many := []
+	while many.size() < 12:
+		many.append_array(contracts.duplicate(true))
+	long["arrival"]["contracts"] = many
+	# The smallest screen of the game: 1080 pixels high (stretch aspect "expand").
+	var window := ui.get_window()
+	var saved := window.size
+	window.size = Vector2i(1920, 1080)
+	await ui.get_tree().process_frame
+	panel.show_report(long)
+	await panel.fitted
+	await ui.get_tree().process_frame
+	var screen := Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size)
+	var button := panel.continue_button.get_global_rect()
+	(
+		ui
+		. _check(
+			screen.encloses(panel.get_global_rect()) and screen.encloses(button),
+			(
+				"a report with %d cards stays on the screen with Continue: bottom %d of %d (SPEC Section 20.4)"
+				% [many.size(), panel.get_global_rect().end.y, screen.size.y]
+			)
+		)
+	)
+	window.size = saved
+	await ui.get_tree().process_frame
+	panel.show_report(run)
+	await panel.fitted
+	await ui.get_tree().process_frame
 
 
 ## Pay shows the Paid stamp, and the next screen opens after it (SPEC Section 20.5).

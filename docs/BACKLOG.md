@@ -68,6 +68,8 @@ This file keeps each problem that is found and not fixed yet. Each item is in on
 - **[Spec · Scenes] Messages in the warp** (found 2026-11-22, by /game-design). The warp has no events (decided 2026-11-22). A later idea: a short line of the pilot or the radio during the warp, with no effect on the result.
   Waiting on a trigger  Waits for: a request for more story in the warp.
                         Fix then: add the lines to `project/data/lines/` and show them in the warp banner.
+- **[UX · Scenes] The warp motion does not agree with the shift direction** (found 2026-12-06, by a Game Off player review). The player said: "The cargo hold's movement animation doesn't seem to match the actual direction of movement." The slides come from the log and are correct. Two possible causes: the stars always move to the left (`starfield.gd`), for each direction of a step. The ship tilts only for left and right (`WarpScreen._tilt`), not for up and down.
+  To decide             Options: (a) the stars move against the direction of each step; (b) up and down steps get a motion too (a short push of the hold); (c) both; (d) none, until a player tells which motion is wrong. (a) and (b) change SPEC Section 20.3.
 
 - **[UX · Data] Small clarity problems** (found 2026-11-18, by /playtest seed 77).
   - The JOLT RISK mark covers the first step only. It missed the Low Gravity slide of a fork step. Each playtest round asked for marks of each known step and both fork directions (Playtest seed 77 rounds 2 and 3). The marks do not count the debris of the incident.
