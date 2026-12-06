@@ -1,6 +1,6 @@
 ---
 name: release
-description: Release a new version of Payload Protocol - find the changes since the last tag, choose the version, change it in the two places, write the release note for players in English and 繁體中文, add it as the itch.io devlog to docs/itch.md, and make the web zip. Use when the user asks to release, bump the version, write a release note, a changelog, or an itch.io devlog, or says 發版, 升版, 改版本號, release note, devlog.
+description: Release a new version of Payload Protocol - find the changes since the last tag, choose the version, change it in the two places, write the release note for players in English, add it as the itch.io devlog to docs/itch.md, and make the web zip. Use when the user asks to release, bump the version, write a release note, a changelog, or an itch.io devlog, or says 發版, 升版, 改版本號, release note, devlog.
 ---
 
 # Release a Version
@@ -51,13 +51,14 @@ Write the note for players, not for developers.
 - Use the words of the player and the names on the screen. Do not use the names in the code.
 - Thank the players when a change comes from their feedback.
 - An item that is not done yet goes in "Coming later" only if the user approves. It is a promise to the players.
-- Write the English note first. Then write the 繁體中文 note with the same items. Use the words of Taiwan, and the names of `project/locale/zh_TW.po`.
+- Write in English only. The devlog has no 繁體中文 note.
+- Write in the first person singular ("I", "me"). One person makes the game. Do not write "we" or "us".
 
-Use this form:
+The devlog has a title and a text. The title is the name, the version, and the main change, for example `Payload Protocol 1.1.1: Arrival report fix`. Do not write "release" in the title. The text has no heading with the title.
+
+Use this form for the text:
 
 ```md
-# Payload Protocol <version>
-
 <One sentence: what this version is.>
 
 ## New
@@ -70,7 +71,7 @@ Use this form:
 
 Leave out each empty heading.
 
-Add the two notes to the Devlog section of `docs/itch.md`, under `### <version> (English)` and `### <version> (繁體中文)`. Put the new version above the old versions.
+Add the note to the Devlog section of `docs/itch.md`, under `### <version>`, with a `Title:` line and the text. Put the new version above the old versions.
 
 If a New or Changed item makes the itch.io description wrong, update the Description sections of `docs/itch.md` too.
 
@@ -89,5 +90,5 @@ Give the user this list, in zh-TW:
 1. Commit and push the branch. Open a pull request to `main`.
 2. After the merge, tag the merge commit with an annotated tag. Use the title of the pull request as the message: `git tag -a v<version> <commit> -m "Payload Protocol <version>: <title>"`. Then run `git push origin v<version>`. Do not use a lightweight tag: v1.0.0 and v1.1.0 are annotated. v1.1.1 is lightweight by mistake.
 3. Upload the zip to the itch.io page. Replace the old zip. Mark it "This file will be played in the browser".
-4. Post the release note as an itch.io devlog: the English note and the 繁體中文 note.
-5. Make a GitHub release from the tag with the same note.
+4. Post the release note as an itch.io devlog: the title and the text.
+5. Make a GitHub release from the tag. The title is `Payload Protocol <version>`. The text is the same as the devlog.

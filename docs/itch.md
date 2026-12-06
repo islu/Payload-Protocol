@@ -129,13 +129,13 @@ Use the `release` skill (`.claude/skills/release/SKILL.md`). It has the steps of
 
 ## Devlog
 
-The release note of each version, for the itch.io devlog and the GitHub release. The newest version is first.
+The release note of each version, for the itch.io devlog and the GitHub release. The newest version is first. Paste the title into the title field, and the text into the body.
 
-### 1.1.1 (English)
+### 1.1.1
+
+Title: `Payload Protocol 1.1.1: Arrival report fix`
 
 ```md
-# Payload Protocol 1.1.1
-
 A small fix, thanks to player feedback from Game Off 2026.
 
 ## Fixed
@@ -144,25 +144,7 @@ A small fix, thanks to player feedback from Game Off 2026.
 
 ## Coming later
 
-- A player told us that the motion of the hold in the warp does not always seem to match the direction of the shift. We are looking at it for a later update.
+- A player told me that the motion of the hold in the warp does not always seem to match the direction of the shift. I am looking at it for a later update.
 
 Thanks for playing, and for each comment. They make the game better!
-```
-
-### 1.1.1 (繁體中文)
-
-```md
-# Payload Protocol 1.1.1
-
-感謝 Game Off 2026 玩家的回饋，這次是一個小修正。
-
-## 修正
-
-- **抵達報告**：一次抵達很多份合約時，Continue 按鈕不會再被擠出畫面。合約列表現在可以捲動，報告一定能完整顯示在畫面內。
-
-## 之後的計畫
-
-- 有玩家反映，跳躍時貨艙的動畫方向和實際移動方向看起來不一致。我們正在研究，之後的更新會處理。
-
-謝謝你的遊玩和每一則留言！
 ```
