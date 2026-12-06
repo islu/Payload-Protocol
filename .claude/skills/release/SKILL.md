@@ -87,7 +87,7 @@ Do not commit unless the user asks. Use conventional commits, for example `chore
 Give the user this list, in zh-TW:
 
 1. Commit and push the branch. Open a pull request to `main`.
-2. After the merge, tag the merge commit: `git tag v<version>` and `git push origin v<version>`.
+2. After the merge, tag the merge commit with an annotated tag. Use the title of the pull request as the message: `git tag -a v<version> <commit> -m "Payload Protocol <version>: <title>"`. Then run `git push origin v<version>`. Do not use a lightweight tag: v1.0.0 and v1.1.0 are annotated. v1.1.1 is lightweight by mistake.
 3. Upload the zip to the itch.io page. Replace the old zip. Mark it "This file will be played in the browser".
 4. Post the release note as an itch.io devlog: the English note and the 繁體中文 note.
 5. Make a GitHub release from the tag with the same note.
