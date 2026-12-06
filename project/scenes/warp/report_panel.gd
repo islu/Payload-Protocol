@@ -52,6 +52,12 @@ const CELL := 40.0
 const WIDTH := 610.0
 ## The most height of the cards: more cards scroll.
 const CARDS_MAX := 420.0
+## The least height of the cards on a short screen.
+const CARDS_MIN := 120.0
+## The space above the report: it is below the gear button (SPEC Section 20.7).
+const SCREEN_TOP := GearButton.SIZE + 40.0
+## The space below the report.
+const SCREEN_BOTTOM := 24.0
 
 var head: Label
 ## The credits before and after: the coins fly to it (SPEC Section 20.4).
@@ -265,11 +271,16 @@ static func draw_state(canvas: CanvasItem, delivered: bool, color: Color) -> voi
 		canvas.draw_line(Vector2(13, 3), Vector2(3, 13), color, 3.0)
 
 
-## The report fits its content: the cards take their height, up to CARDS_MAX, and
-## more cards scroll (SPEC Section 20.4).
+## The report fits its content: the cards take their height, up to CARDS_MAX or the
+## space that the screen has, and more cards scroll. Continue stays on the screen
+## (SPEC Section 20.4).
 func _fit_cards() -> void:
 	# The cards have their width after one frame: the wrapped text has its height then.
 	await get_tree().process_frame
-	_scroll.custom_minimum_size.y = minf(_cards.get_combined_minimum_size().y, CARDS_MAX)
+	_scroll.custom_minimum_size.y = 0.0
+	var rest := get_combined_minimum_size().y
+	var room := get_viewport_rect().size.y - SCREEN_TOP - SCREEN_BOTTOM - rest
+	var most := clampf(room, CARDS_MIN, CARDS_MAX)
+	_scroll.custom_minimum_size.y = minf(_cards.get_combined_minimum_size().y, most)
 	reset_size()
 	fitted.emit()
