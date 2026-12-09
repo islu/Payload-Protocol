@@ -25,6 +25,7 @@ This file keeps each problem that is found and not fixed yet. Each item is in on
   - Is the tutorial of 5 to 8 minutes too long?
   - Does a try step block a player?
   - After the tutorial, can a newcomer play the first normal run alone?
+  - Does the tutorial show how a shift breaks cargo? Two Game Off players (reviews of 2026-12-02 and 2026-12-09) needed a few runs to learn it. One asked for a tutorial step that shows a break.
 
 - **[Balance · Data] Kit with no mass, the new mods, and the shock bay** (found 2026-11-14, by /game-design). The first values of the change of SPEC Sections 25, 27.2, and 31: kit mass 0, "within 2 cells" for Array Power and Cryo Line, Padded Walls -1, and the shock bay 2×2 for 20 and 3×2 for 30. Check in a playtest: does the player fill the hold with Shields and Batteries, does someone still select Padded Walls, and is the shock bay always the first purchase? Decided 2026-11-18 by /game-design: kit has mass as freight does, and cargo in the shock bay has no mass (SPEC Sections 25 and 31.1). See "The press and the shock bay with no freight". Playtest seed 77 (2026-11-18): nobody filled the hold with Shields. Array Power did nothing with no Shields. The shock bay was a safe box for each risky cargo (see "Full rows make the hold safe").
 
@@ -70,13 +71,23 @@ This file keeps each problem that is found and not fixed yet. Each item is in on
                         Fix then: add the lines to `project/data/lines/` and show them in the warp banner.
 - **[UX · Scenes] The warp motion does not agree with the shift direction** (found 2026-12-06, by a Game Off player review). The player said: "The cargo hold's movement animation doesn't seem to match the actual direction of movement." The slides come from the log and are correct. Two possible causes: the stars always move to the left (`starfield.gd`), for each direction of a step. The ship tilts only for left and right (`WarpScreen._tilt`), not for up and down.
   To decide             Options: (a) the stars move against the direction of each step; (b) up and down steps get a motion too (a short push of the hold); (c) both; (d) none, until a player tells which motion is wrong. (a) and (b) change SPEC Section 20.3.
+- **[UX · Scenes] The game world feels abstract** (found 2026-12-09, by a Game Off player review). The player liked the clean look, but did not feel fully engaged: "It was a bit abstract". The player suggested an animated ship. The ship shows only on the title (SPEC Section 20.1) and as a point on the route bar (SPEC Sections 20.2 and 20.3).
+  To decide             Options: (a) the warp shows the ship outside the hold, and it moves in the direction of each step (this can also fix "The warp motion does not agree with the shift direction"); (b) the station shows the ship at the dock; (c) both; (d) none, the hold stays the one view. (a) and (b) change SPEC Section 20.
+- **[UX · Scenes] Play a run with a known seed** (found 2026-12-09, by a Game Off player review). The run end shows the seed, but the player cannot start a run with it. The player asked where to enter a previous seed.
+  To decide             Options: (a) a seed field on the title, next to a new run; (b) a "Replay this seed" button on the run end; (c) both; (d) none, the seed stays for bug reports only. (a) and (b) change SPEC Section 20.
+- **[UX · Scenes] Move more than one cargo at a time** (found 2026-12-09, by a Game Off player review). The player moves one cargo for each drag (SPEC Section 8.2). The player said that this "got tedious".
+  To decide             Options: (a) select a group with a drag box or Shift-click, and move the group as one; (b) a button that moves all cargo of the hold back to the dock; (c) none. (a) changes SPEC Section 8.2 and the undo.
 
 - **[UX · Data] Small clarity problems** (found 2026-11-18, by /playtest seed 77).
   - The JOLT RISK mark covers the first step only. It missed the Low Gravity slide of a fork step. Each playtest round asked for marks of each known step and both fork directions (Playtest seed 77 rounds 2 and 3). The marks do not count the debris of the incident.
+  - A Game Off player (2026-12-09) asked for a preview of where the cargo ends up. The player agreed that a full preview removes the puzzle. The player suggested a preview of one step, or a mod that gives one.
   - Text player: the `rot` of `place` is absolute. A rotated kit on the dock fails with the old rotation ("rot" before the number works since 2026-11-29).
-  To decide             Options: marks for each known step (the station plays the whole jump in a preview), or keep the first step only (SPEC Section 12.3 says why). For `rot`: keep it absolute, or make it relative.
+  To decide             Options: marks for each known step (the station plays the whole jump in a preview), a mod that previews the first step, or keep the first step only (SPEC Section 12.3 says why). For `rot`: keep it absolute, or make it relative.
 
 ## To Do
+
+- **[UX · Scenes] The music loop has a seam** (found 2026-12-09, by a Game Off player review). The player said that the music "didn't loop cleanly". `main.gd` loops all of `vintage_menu.ogg`. The MP3 to Ogg conversion (`docs/assets.md`) can add silence at the start or the end.
+  To do                 Fix: listen to the loop point. Cut the silence, or set `loop_offset` to a clean bar. Check the result with the user.
 
 - **[UX · Scenes] The read-only tooltips of the station need the mouse** (found 2026-11-30, by the CodeRabbit review of PR 2). SPEC Section 20.10 says that a tooltip shows when the keyboard focus is on its control. The payments group of the top bar, the stasis bay title, the clamp row, and the environment band cannot take the focus, so a keyboard player cannot see their tips.
   To do                 Fix: give these controls `FOCUS_ALL` together, and check that the Tab order of the station stays clear. Do not fix only one of them.
@@ -84,7 +95,7 @@ This file keeps each problem that is found and not fixed yet. Each item is in on
 - **[Balance · Data] Tune the 24 events** (found 2026-11-21, by the user). The 18 new events of SPEC Section 26.2 have first values only. The user will tune all events later.
   To do                 Fix: play each event in a playtest, and give each one two real choices.
 
-- **[UX · Scenes] Sounds and music that are not found yet** (found 2026-11-20, by the user). The user listened to the Kenney CC0 candidates and kept none of these: a sound for an accepted contract, an engine sound at the warp start, the whoosh of a meteor, and a win and a loss jingle. The tense music loop of the warp (SPEC Section 4.3) is not found either. Each sound must be 2 seconds or less.
+- **[UX · Scenes] Sounds and music that are not found yet** (found 2026-11-20, by the user). The user listened to the Kenney CC0 candidates and kept none of these: a sound for an accepted contract, an engine sound at the warp start, the whoosh of a meteor, and a win and a loss jingle. The tense music loop of the warp (SPEC Section 4.3) is not found either. Each sound must be 2 seconds or less. A Game Off player (2026-12-09) turned the music off, because one loop "started to feel samey". The tense loop gives a second track.
   To do                 Fix: find candidates in other CC0 sources (OpenGameArt, freesound CC0), and play them to the user before they go in the game.
 
 - **[Cleanup · Docs] Link the rating page of Game Off in the README** (found 2026-11-20, by islu). The README links the jam page of GitHub Game Off 2026, because the voting is not open yet.
