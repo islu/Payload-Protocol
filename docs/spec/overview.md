@@ -108,6 +108,7 @@ Use these terms in the spec, the code, the data, and the text of the game. Do no
 | **wall jolt** | The hit that a cargo at the front wall takes when it does not slide (Section 10.4). |
 | **press** | The hit that a cargo that does not slide makes on the cargo directly in front of it (Section 10.5). |
 | **next to** | Two cargo are next to each other when a cell of one shares an edge with a cell of the other. Diagonal cells are not next to each other. |
+| **open cell** | An empty cell of the hold that shares an edge with a cell of a cargo. A wall is not an open cell (Section 15.3). |
 | **credits** | The money of the player. |
 | **contract** | An order to carry freight to the next station for pay (Section 15). |
 | **payment** | The credits that the freight company takes at the end of a leg (Section 19). |

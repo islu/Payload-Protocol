@@ -19,6 +19,19 @@ This file keeps each problem that is found and not fixed yet. Each item is in on
 - **Type**: `Bug`, `Spec`, `Balance`, `Test`, `Refactor`, `Cleanup`, `UX`.
 - **Layer**: `Rules`, `Scenes`, `Data`, `Locale`, `Tests`, `Docs`, `Skills`, `Build`.
 
+## Roadmap
+
+The goal is a game that players want to play again and again. A commercial version is an option of phase 3, not a condition. Each phase ends with a check. Go to the next phase only when the check passes.
+
+| Phase | Work (the items of this file) | The check at the end |
+| --- | --- | --- |
+| 1. The update after Game Off (1.2.0) | The To Do items. "The press and the shock bay with no freight" (the dominant play of full rows). "Placement goals in contracts". "Cargo that changes". The review items: a known seed, more than one cargo, the warp motion. One new ship as a prototype. | Players from outside the jam start one more run without a request. |
+| 2. The goal between runs | "Ship types and unlocks between runs" (3 ships). "Hold modules". "A crisis jump at the end of each leg". "A story" (one story line, with client relations). "Events during the warp". "The crew". "A star map". | Players play 10 runs or more to unlock the next ship. |
+| 3. The decision | "A commercial release": the licenses, a Steam page, a free demo, and Steam Next Fest. | The number of wishlists. |
+| 4. The commercial version | More content, the art, the music, more languages, and the builds for macOS and Windows. | - |
+
+Give each new item a phase in this table when you add it. Keep the order: the depth of the decisions first, then more content, then the presentation.
+
 ## To Decide
 
 - **[UX · Scenes] The tutorial** (found 2026-11-19, by the user; decided by /game-design). Players did not know how to play, and did not open How to Play. SPEC Section 23.4 adds a tutorial of 3 jumps with fixed content. Check with real players (the agents do not see the screen):
@@ -66,9 +79,38 @@ This file keeps each problem that is found and not fixed yet. Each item is in on
 - **[Balance · Data] The 24 new freight** (found 2026-11-13, by /game-design). The themes medical, contraband, weapons, robots, and Earth relics added 24 freight and 21 contracts. Check in the next playtest: is the Black Market pay (about 1.5 times) worth the risk, and is the Mech Suit (heavy, Thruster, a square) a wall that is always best? Playtest seed 77 (2026-11-18): the Black Market pay is 3.5 to 4.5 times the pay of safe freight (13.7 to 17 for each point of mass, against 3 to 4). Risky contracts paid 3.2 to 17 for each point of mass, and safe contracts 1.5 to 3.5.
   To do                 Fix: lower the Black Market pay to about 1.5 times the pay of safe freight. Run `task test -- data`. Playtest seed 77 round 4 (2026-11-29): Black Market 7.9 for each point of mass, Embassy VIP 16.
 - **[Balance · Data] The 4 new mods and the event filter** (found 2026-11-22, by /game-design). SPEC Section 27.2 adds Blast Doors, Sealed Wiring, Salvage Arm, and Trade License: 10 mods in all. SPEC Section 26.1 selects only events whose choices can all happen, so leg 1 has fewer events (for example no Escort Offer). Check in a playtest: does the player always select Trade License, is Sealed Wiring useless in a run with no Fluid or Electronic freight, and do the events of leg 1 repeat too much? Playtest seed 77 round 4 (2026-11-29): Trade License and Salvage Arm were not offered in 3 runs. Sealed Wiring helped the Newcomer. Insurance and Blast Doors are worth 0 to a player with 0 scrap. Shock Floor with Gravity Damper is close to a dominant pair (Optimizer and Gambler).
-- **[Spec · Scenes] Messages in the warp** (found 2026-11-22, by /game-design). The warp has no events (decided 2026-11-22). A later idea: a short line of the pilot or the radio during the warp, with no effect on the result.
-  Waiting on a trigger  Waits for: a request for more story in the warp.
-                        Fix then: add the lines to `project/data/lines/` and show them in the warp banner.
+- **[Spec · Rules] Events during the warp** (found 2026-11-22, by /game-design; asked again 2026-12-13 by the user). The warp has no events (decided 2026-11-22). The incidents of SPEC Section 29 are the only surprise of a warp, and the station shows them. The user wants more to happen during the travel. Each option must keep the pillar of SPEC Section 1.1: the player sees each risk before the warp.
+  To decide             Options: (a) a short line of the pilot or the radio, with no effect on the result (add the lines to `project/data/lines/`, and show them in the warp banner); (b) a choice in the warp between two known routes, and the station shows both; (c) a story line that a story contract or a ship starts (see "A story"); (d) none. (b) changes SPEC Sections 9 and 18.
+- **[Spec · Rules] Ship types and unlocks between runs** (found 2026-12-13, by the user; partly decided by /game-design). After a win, the player has no reason to play again. Decided:
+  - A run stays 20 to 30 minutes. The pillar "the player sees each risk before the warp" stays (SPEC Section 1.1).
+  - The goal between runs is ship types: the standard ship and 3 ships to unlock.
+  - Each ship has a different hold shape and one rule of its own.
+  - A ship is different, not stronger. Each ship has a gain and a cost.
+  - Each run gives points, a loss too. The ships unlock in a fixed order at a number of points.
+  - Only ships unlock. Difficulty levels come later.
+  Candidates for the 3 ships. Each one stops the dominant play of full rows (see "The press and the shock bay with no freight"):
+  - A. Tug: the right side has no wall. Cargo that slides out of the hold is lost. A right step can also throw out scrap.
+  - B. Pillar ship: a hold of 7×6 with a pillar of 2×2 in the center. The pillar stops a slide as a wall does.
+  - C. Salvager: a cross-shaped hold with no corner cells. The player can sell scrap at a station.
+  - D. Heavy Lifter: a hold of 5×5 with a higher mass limit. Heavy cargo does not slide. Space is the limit, not mass.
+  To decide             Options: which 3 ships; the point formula (for example the legs paid and the freight delivered); the point for each unlock (all ships in 10 to 20 runs); the save of the progress (`user://`; in a browser, a clear of the site data deletes it). Then change SPEC Section 3 ("Nothing stays after a run"), Section 5 (the hold is 6×6), and Section 24, and add a new section "Ships".
+- **[Spec · Data] A story** (found 2026-12-13, by the user). The game has events and speakers (SPEC Section 26), but no story from start to end. The user wants a story, with deliveries of special cargo.
+  To decide             Options: (a) story contracts: a chain of contracts from one client over the legs of a run, with a special cargo and lines of the speaker at each station (it builds on the long contract and the VIP contract of SPEC Section 30); (b) a story for each ship: the first runs with a new ship tell its story (it ties to "Ship types and unlocks between runs"); (c) a story mode of fixed runs, as the tutorial of SPEC Section 23.4 is; (d) client relations: some clients come back, and each one has a reputation. A contract for one client can make another client angry. The reputation unlocks story contracts and endings. (e) none. Each option needs text in English and zh-TW. The user likes (d) (2026-12-13).
+
+- **[Spec · Rules] Cargo that changes** (found 2026-12-13, by /game-design). A cargo changes after each jump: an egg grows a cell, ice melts into a Fluid cargo, a battery becomes Volatile when it is full. The player plans for the next jumps. The Alien Egg event of SPEC Section 24 is one example.
+  To decide             Options: a new trait with a counter; which changes; the station shows the next change of each cargo.
+
+- **[Spec · Rules] Hold modules** (found 2026-12-13, by /game-design). A module goes on a cell or a wall of the hold, and changes the slide there. Examples: a turntable turns a cargo by 90°; a hatch throws out a cargo; a belt moves a cargo 1 more cell. Each run builds a different hold.
+  To decide             Options: modules replace the mods of SPEC Section 27, or they are a second kind; where the player gets them (the shop, the mod choice); which modules. Each module must show its effect on the station before the warp.
+
+- **[Spec · Rules] A crisis jump at the end of each leg** (found 2026-12-13, by /game-design). The last jump of a leg is a crisis: a black hole (diagonal slides), a pirate chase (5 steps), or a gravity flip. The station shows the crisis of the leg from the first jump. A run gets a peak in each leg.
+  To decide             Options: which crises; the reward for a crisis jump; does it replace the fork step of SPEC Section 18 there.
+
+- **[Spec · Rules] The crew** (found 2026-12-13, by /game-design). A crew member is a light, Fragile cargo of 1 cell with a skill. For example, an engineer stops a short next to them. A hit injures them, and they leave the crew. The crew gives the world faces and lines (see "The game world feels abstract").
+  To decide             Options: how the player gets crew; the skills; an injury or a loss; portraits and lines for each member.
+
+- **[Spec · Scenes] A star map** (found 2026-12-13, by /game-design). Before each leg, the player selects one of 2 or 3 routes. Each route shows its environment, its events, and its pay. Example: a pirate zone with high pay and meteors. All risks show before the choice.
+  To decide             Options: a choice for each leg or for each jump; what a route sets; the time that it adds to a run (SPEC Section 1.1: 20 to 30 minutes).
 - **[UX · Scenes] The warp motion does not agree with the shift direction** (found 2026-12-06, by a Game Off player review). The player said: "The cargo hold's movement animation doesn't seem to match the actual direction of movement." The slides come from the log and are correct. Two possible causes: the stars always move to the left (`starfield.gd`), for each direction of a step. The ship tilts only for left and right (`WarpScreen._tilt`), not for up and down.
   To decide             Options: (a) the stars move against the direction of each step; (b) up and down steps get a motion too (a short push of the hold); (c) both; (d) none, until a player tells which motion is wrong. (a) and (b) change SPEC Section 20.3.
 - **[UX · Scenes] The game world feels abstract** (found 2026-12-09, by a Game Off player review). The player liked the clean look, but did not feel fully engaged: "It was a bit abstract". The player suggested an animated ship. The ship shows only on the title (SPEC Section 20.1) and as a point on the route bar (SPEC Sections 20.2 and 20.3).
@@ -85,6 +127,13 @@ This file keeps each problem that is found and not fixed yet. Each item is in on
   To decide             Options: marks for each known step (the station plays the whole jump in a preview), a mod that previews the first step, or keep the first step only (SPEC Section 12.3 says why). For `rot`: keep it absolute, or make it relative.
 
 ## To Do
+
+- **[Spec · Rules] Placement goals in contracts** (found 2026-12-13, by /game-design; decided 2026-12-13). SPEC Section 15.3 adds the placement goals `slide`, `space`, and `together`, and the term "open cell" (Section 4.4). Section 30.2 adds the `slide` count of a long contract. Section 20.4 shows the cause of a missed goal. `docs/content.md` has the bonus (about the total pay) and the share of the contracts in each leg. They answer the dominant play of full rows (see "The press and the shock bay with no freight").
+  To do                 Fix: implement the 3 conditions in the rules with tests first (the `slide` count of each cargo stays over the jumps of a long contract). Show the icon of the goal on the freight, the text on the contract card, and the cause in the arrival report. Add the contracts. Run `task i18n`. Then check in a playtest:
+                        - Does the Optimizer leave 0 scrap for a bonus?
+                        - Are `slide` 4 and `space` 2 good first values? Is `space` 2 too easy, with about 11 empty cells in a hold?
+                        - Is `together` too weak?
+                        - Does a bonus of the total pay make the payments too easy?
 
 - **[UX · Scenes] The music loop has a seam** (found 2026-12-09, by a Game Off player review). The player said that the music "didn't loop cleanly". `main.gd` loops all of `vintage_menu.ogg`. The MP3 to Ogg conversion (`docs/assets.md`) can add silence at the start or the end.
   To do                 Fix: listen to the loop point. Cut the silence, or set `loop_offset` to a clean bar. Check the result with the user.
@@ -106,6 +155,15 @@ This file keeps each problem that is found and not fixed yet. Each item is in on
   To decide             Options: (a) Insurance does not pay for a spoil. (b) Insurance pays less for a spoil. (c) Keep it. For the Sensor: decided 2026-11-29: keep the sale at the last station, a small reward. Undo cannot go back past the purchase of a Sensor now (SPEC Section 20.2). Needs a change of SPEC Section 27.2 for Insurance.
 - **[Balance · Data] The offer rate of the new contracts** (found 2026-11-14, by /playtest seed 22). The 3 personas saw 27 stations, and only `greenhouse` was offered (once). `prosthetics` and `warp_core` were not offered. The pay of `prosthetics` (now 4 each) and `greenhouse` (now 13 each) changed from the data, not from play. `warp_core` (24 + 10) pays 5.7 for each point of mass, more than the leg 3 median 4.7, but a wall jolt explodes it. Playtest seed 77 (2026-11-18): none of the 3 contracts was offered in 27 stations again.
   To do                 Fix: count the offers of each contract over many seeds, and play the 3 contracts in a playtest.
+
+- **[Build · Docs] A commercial release** (found 2026-12-13, by the user). The user thinks about a commercial version after Game Off. The gaps that are not in other items:
+  - The licenses: check that each FreePixel image and the music loop permit commercial use, and record it in `docs/assets.md`.
+  - A save of the run between jumps (SPEC Section 24).
+  - More languages: for example Simplified Chinese, Japanese, and Korean. The i18n flow of `task i18n` is ready.
+  - More content for a long life: mods, events, and kit, so that a run can have a build.
+  - A Steam page, a trailer, and a free demo.
+  Waiting on a trigger  Waits for: the decision of the user to make a commercial version, and a playtest that shows "one more run".
+                        Fix then: make an item for each gap, and start with the licenses.
 
 - **[Build · Build] Builds for macOS and Windows** (found 2026-11-12, by the first plan). Only the web build exists. These builds are optional.
   Waiting on a trigger  Waits for: a player who asks for a download, or a second playtest round.

@@ -106,6 +106,11 @@ The first content has 43 freight in contracts, 6 kit, the Hull Debris (SPEC Sect
 - A VIP contract has a penalty of about half of its total pay. A long contract pays about 1.8 times a contract of the same freight (SPEC Section 30).
 - Large freight (5 cells) is in a contract of its own, with a high pay.
 - The 4 offers of a station must have a total mass of 1.3 times the mass limit or more (SPEC Section 25). Then the player must select.
+- A placement goal (`slide`, `space`, or `together`, SPEC Section 15.3) has a bonus of about the total pay of its pieces. The player gets double pay for a risky position.
+- Give placement goals to about 1 of 4 contracts in leg 1, about half in leg 2, and most in leg 3.
+- The first values: `slide` 4 cells, `space` 2 open cells.
+- Do not give a `slide` goal to Thruster freight: its slide limit is 1 (SPEC Section 10.2). Do not give it to Fragile freight: its own hit breaks it. The risk of a `slide` goal is the cargo that it hits.
+- Give a `together` goal only to a contract with 2 pieces or more.
 
 ## Event Rules
 

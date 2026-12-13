@@ -39,9 +39,17 @@ Each contract has:
 | `all_intact` | Each piece of the contract is delivered. |
 | `zone` | Each delivered piece of the contract has all its cells in the zone of the contract: a set of columns or a set of rows. |
 | `not_next_to` | No delivered piece of the contract is next to a cargo with the trait of the contract. |
+| `slide` | Each delivered piece of the contract slid the number of cells of the contract or more. The count adds the distances of all shift steps of the warp (Section 10.1). |
+| `space` | Each delivered piece of the contract has the number of open cells of the contract or more (Section 4.4). |
+| `together` | The delivered pieces of the contract make one group: each piece is next to another piece of the group. |
 
 - A bonus pays only when each piece of the contract is delivered. One piece that is scrap, spoiled, lost, or breached cancels the bonus.
 - The contract card shows its condition. The station shows the zone of a `zone` bonus on the hold during a drag of its freight.
+- The conditions `slide`, `space`, and `together` are **placement goals**. A placement goal pays for a position that is not the safest. A full row that does not slide cannot make it true.
+- A placement goal checks the hold after the last shift step, before the delivery (Section 16).
+- Each freight of a contract with a placement goal shows the icon of its goal in the hold.
+- The station does not show if a placement goal will be true. The player reads the steps and finds the result. The arrival report shows each bonus that paid and each bonus that did not pay (Section 20.4).
+- The contracts of a later leg have more placement goals (Section 15.1).
 
 ### 15.4 Breach
 
@@ -228,6 +236,7 @@ A special contract is a contract template with more fields. The contract board o
 - At the arrival of the last jump, the contract is delivered as other contracts (Section 16). Then it leaves the contract board, as other contracts.
 - The contract stays accepted at the stations between. The player can move its freight in the hold. Freight of the contract on the dock at the warp is breached (Section 15.4).
 - The station shows the contract with the jumps that are left.
+- The `slide` count of a long contract adds the distances of all its jumps. The contract card shows the count so far.
 
 ### 30.3 Large Freight
 
